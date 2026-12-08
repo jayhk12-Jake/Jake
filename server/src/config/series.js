@@ -32,3 +32,19 @@ export const FX_PAIRS = [
   { id: "eurusd", label: "EUR/USD", series: "DEXUSEU", invert: false },
   { id: "usdcny", label: "USD/CNY", series: "DEXCHUS", invert: false },
 ];
+
+// 거시경제 지표 (경제지표 탭). transform: "yoy"는 전년 같은 달 대비 상승률(%)로 바꿔 보여줍니다.
+// 금리·실업률·물가처럼 이미 %인 지표는 변화량을 %p(퍼센트포인트)로 표시합니다.
+export const MACRO_INDICATORS = [
+  { id: "fedRate", label: "미 기준금리 (상단)", series: "DFEDTARU", unit: "%", limit: 800, desc: "FOMC 목표금리 상단" },
+  { id: "ust2y", label: "미 국채 2년", series: "DGS2", unit: "%", limit: 520 },
+  { id: "ust10y", label: "미 국채 10년", series: "DGS10", unit: "%", limit: 520 },
+  { id: "spread", label: "장단기 금리차 (10년−2년)", series: "T10Y2Y", unit: "%p", limit: 520, desc: "마이너스면 경기침체 신호로 해석" },
+  { id: "cpi", label: "소비자물가 (CPI, 전년비)", series: "CPIAUCSL", unit: "%", transform: "yoy", limit: 40 },
+  { id: "coreCpi", label: "근원 CPI (전년비)", series: "CPILFESL", unit: "%", transform: "yoy", limit: 40, desc: "식품·에너지 제외" },
+  { id: "unrate", label: "실업률", series: "UNRATE", unit: "%", limit: 40 },
+  { id: "vix", label: "VIX (변동성 지수)", series: "VIXCLS", unit: "pt", limit: 520, desc: "20 이상이면 시장 불안" },
+];
+
+// 금리 추이 차트에 함께 그릴 시리즈 (MACRO_INDICATORS의 id)
+export const RATE_CHART_IDS = ["fedRate", "ust2y", "ust10y"];

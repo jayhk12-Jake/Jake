@@ -26,7 +26,13 @@ export async function fetchSeries(seriesId, { limit = 260 } = {}) {
     url.searchParams.set("sort_order", "desc");
     url.searchParams.set("limit", String(limit));
 
-    const res = await fetch(url, { timeout: 15000 });
+    let res;
+    try {
+      res = await fetch(url, { timeout: 15000 });
+    } catch (err) {
+      // node-fetch 오류 메시지에는 요청 주소(=API 키 포함)가 들어 있어 화면에 노출되지 않게 바꿉니다.
+      throw new FredError(`FRED 접속 실패 (${seriesId}): ${err.code || err.type || "network_error"}`);
+    }
     if (!res.ok) {
       throw new FredError(`FRED API 오류 (${seriesId}): HTTP ${res.status}`);
     }
@@ -51,4 +57,29 @@ export function latestOf(observations) {
 export function previousOf(observations) {
   if (!observations || observations.length < 2) return null;
   return observations[observations.length - 2];
+}
+
+/** 연결 점검용: 캐시를 거치지 않고 10년물 금리 1건만 요청합니다. */
+export async function pingFred() {
+  const apiKey = process.env.FRED_API_KEY;
+  if (!apiKey) throw new FredError("FRED_API_KEY가 설정되지 않았습니다");
+  const url = new URL(FRED_BASE);
+  url.searchParams.set("series_id", "DGS10");
+  url.searchParams.set("api_key", apiKey);
+  url.searchParams.set("file_type", "json");
+  url.searchParams.set("sort_order", "desc");
+  url.searchParams.set("limit", "1");
+  let res;
+  try {
+    res = await fetch(url, { timeout: 15000 });
+  } catch (err) {
+    throw new FredError(`접속 실패: ${err.code || err.type || "network_error"}`);
+  }
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    // FRED는 키가 틀리면 400과 함께 error_message를 돌려줍니다.
+    throw new FredError(json.error_message || `HTTP ${res.status}`);
+  }
+  const o = json.observations?.[0];
+  return o ? `미 국채 10년 ${o.value}% (${o.date})` : "응답 확인";
 }
