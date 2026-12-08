@@ -29,36 +29,59 @@ function ymd(date) {
   return kst.toISOString().slice(0, 10).replace(/-/g, "");
 }
 
-async function fetchDay(basDt) {
+// 자주 보는 인증 오류를 이해하기 쉬운 안내로 바꿉니다.
+const AUTH_HINTS = {
+  SERVICE_KEY_IS_NOT_REGISTERED_ERROR:
+    "등록되지 않은 서비스키입니다. 발급 직후라면 1~2시간 뒤 다시 시도하세요(길게는 하루). 계속 같으면 '금융위원회_주식시세정보'에 활용신청한 키인지 확인하세요.",
+  SERVICE_ACCESS_DENIED_ERROR: "이 API에 대한 사용 권한이 없습니다. 공공데이터포털에서 '금융위원회_주식시세정보' 활용신청 상태를 확인하세요.",
+  LIMITED_NUMBER_OF_SERVICE_REQUESTS_EXCEEDS_ERROR: "하루 요청 한도를 넘었습니다. 내일 다시 시도하세요.",
+};
+
+/**
+ * 공공데이터포털 응답을 해석합니다. 오류는 세 가지 형태로 올 수 있어 모두 처리합니다.
+ *  - XML: <returnAuthMsg>...</returnAuthMsg>
+ *  - JSON: { OpenAPI_ServiceResponse: { cmmMsgHeader: { errMsg, returnAuthMsg } } }
+ *  - JSON: { response: { header: { resultCode != "00", resultMsg } } }
+ */
+export function parseDataGoKr(text, httpStatus) {
+  let json = null;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    const code = text.match(/<errMsg>([^<]+)/)?.[1];
+    const msg = text.match(/<returnAuthMsg>([^<]+)/)?.[1];
+    throw new DataGoKrError(AUTH_HINTS[msg] || AUTH_HINTS[code] || `공공데이터포털 오류: ${msg || code || `HTTP ${httpStatus}`}`);
+  }
+  const auth = json?.OpenAPI_ServiceResponse?.cmmMsgHeader;
+  if (auth) {
+    throw new DataGoKrError(
+      AUTH_HINTS[auth.errMsg] || AUTH_HINTS[auth.returnAuthMsg] || `공공데이터포털 오류: ${auth.returnAuthMsg || auth.errMsg}`
+    );
+  }
+  const header = json?.response?.header;
+  if (!header) throw new DataGoKrError(`공공데이터포털 응답 형식이 예상과 다릅니다 (HTTP ${httpStatus})`);
+  if (header.resultCode !== "00") throw new DataGoKrError(`공공데이터포털 오류: ${header.resultMsg}`);
+  const items = json?.response?.body?.items?.item;
+  return Array.isArray(items) ? items : items ? [items] : [];
+}
+
+async function request(params, timeout = 20000) {
   const url = new URL(URL_BASE);
   url.searchParams.set("serviceKey", serviceKey());
   url.searchParams.set("resultType", "json");
-  url.searchParams.set("numOfRows", "5000");
-  url.searchParams.set("pageNo", "1");
-  url.searchParams.set("basDt", basDt);
-
+  for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
   let res;
   try {
-    res = await fetch(url, { timeout: 20000 });
+    res = await fetch(url, { timeout });
   } catch (err) {
     // 오류 메시지에 키가 들어간 주소가 노출되지 않도록 원인만 남깁니다.
     throw new DataGoKrError(`공공데이터포털 접속 실패: ${err.code || err.type || "network_error"}`);
   }
-  const text = await res.text();
-  let json;
-  try {
-    json = JSON.parse(text);
-  } catch {
-    // 키가 틀리면 JSON 대신 XML 오류(SERVICE_KEY_IS_NOT_REGISTERED_ERROR 등)가 옵니다.
-    const reason = text.match(/<returnAuthMsg>([^<]+)/)?.[1] || `HTTP ${res.status}`;
-    throw new DataGoKrError(`공공데이터포털 오류: ${reason}`);
-  }
-  const header = json?.response?.header;
-  if (header && header.resultCode !== "00") {
-    throw new DataGoKrError(`공공데이터포털 오류: ${header.resultMsg}`);
-  }
-  const items = json?.response?.body?.items?.item;
-  return Array.isArray(items) ? items : items ? [items] : [];
+  return parseDataGoKr(await res.text(), res.status);
+}
+
+function fetchDay(basDt) {
+  return request({ numOfRows: "5000", pageNo: "1", basDt });
 }
 
 export function rankByVolume(items, limit) {
@@ -101,25 +124,7 @@ export async function fetchDomesticTopVolume(limit = 30) {
 
 /** 연결 점검용: 키가 유효하고 응답이 오는지만 가볍게 확인 */
 export async function pingDataGoKr() {
-  const url = new URL(URL_BASE);
-  url.searchParams.set("serviceKey", serviceKey());
-  url.searchParams.set("resultType", "json");
-  url.searchParams.set("numOfRows", "1");
-  url.searchParams.set("likeSrtnCd", "005930"); // 삼성전자
-  try {
-    const res = await fetch(url, { timeout: 15000 });
-    const text = await res.text();
-    if (!text.trim().startsWith("{")) {
-      const reason = text.match(/<returnAuthMsg>([^<]+)/)?.[1] || `HTTP ${res.status}`;
-      throw new DataGoKrError(reason);
-    }
-    const json = JSON.parse(text);
-    if (json?.response?.header?.resultCode !== "00") {
-      throw new DataGoKrError(json?.response?.header?.resultMsg || "알 수 없는 응답");
-    }
-    return "삼성전자 시세 응답 확인";
-  } catch (err) {
-    if (err instanceof DataGoKrError) throw err;
-    throw new DataGoKrError(`접속 실패: ${err.code || err.type || "network_error"}`);
-  }
+  const items = await request({ numOfRows: "1", pageNo: "1", likeSrtnCd: "005930" }, 15000); // 삼성전자
+  const it = items[0];
+  return it ? `${it.itmsNm} 종가 ${Number(it.clpr).toLocaleString("ko-KR")}원 (${it.basDt})` : "응답 확인 (데이터 없음)";
 }

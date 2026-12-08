@@ -128,3 +128,13 @@ test("종목 코드 검사: 이상한 입력은 걸러낸다", () => {
   assert.deepEqual(parseSymbols("aapl, brk-b,005930.ks,^gspc,DROP TABLE,aapl"), ["AAPL", "BRK-B", "005930.KS", "^GSPC"]);
   assert.equal(normalizeSymbol("../etc"), null);
 });
+
+test("parseDataGoKr: JSON/XML 인증 오류와 정상 응답을 해석", async () => {
+  const { parseDataGoKr } = await import("../src/services/krx.js");
+  const jsonErr = JSON.stringify({ OpenAPI_ServiceResponse: { cmmMsgHeader: { errMsg: "SERVICE_KEY_IS_NOT_REGISTERED_ERROR", returnAuthMsg: "등록되지 않은 서비스키" } } });
+  assert.throws(() => parseDataGoKr(jsonErr, 403), /등록되지 않은 서비스키/);
+  const xmlErr = "<OpenAPI_ServiceResponse><cmmMsgHeader><errMsg>SERVICE ERROR</errMsg><returnAuthMsg>SERVICE_KEY_IS_NOT_REGISTERED_ERROR</returnAuthMsg></cmmMsgHeader></OpenAPI_ServiceResponse>";
+  assert.throws(() => parseDataGoKr(xmlErr, 200), /등록되지 않은 서비스키/);
+  const ok = JSON.stringify({ response: { header: { resultCode: "00" }, body: { items: { item: { srtnCd: "005930" } } } } });
+  assert.deepEqual(parseDataGoKr(ok, 200), [{ srtnCd: "005930" }]);
+});
