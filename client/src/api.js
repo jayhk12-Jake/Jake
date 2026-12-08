@@ -9,6 +9,10 @@ const SNAPSHOT_MISSING = "미리보기에는 이 데이터가 없습니다. 맥�
 
 let snapshotPromise = null;
 export function loadSnapshot() {
+  // 단일 HTML 파일(make-single-html.mjs)에는 데이터가 window.__SNAPSHOT__으로 들어 있습니다.
+  if (!snapshotPromise && typeof window !== "undefined" && window.__SNAPSHOT__) {
+    snapshotPromise = Promise.resolve(window.__SNAPSHOT__);
+  }
   snapshotPromise ||= fetch("./snapshot.json").then((r) => {
     if (!r.ok) throw new Error("미리보기 데이터 파일(snapshot.json)을 불러오지 못했습니다.");
     return r.json();
