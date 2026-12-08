@@ -13,15 +13,19 @@ export const CENTRAL_BANKS = [
   { id: "fed", label: "Fed (미국)", series: "WALCL", unit: "USD_MM", fxSeries: null },
   { id: "ecb", label: "ECB (유럽)", series: "ECBASSETSW", unit: "EUR_MM", fxSeries: "DEXUSEU", fxDirection: "multiply" },
   { id: "boj", label: "BOJ (일본)", series: "JPNASSETS", unit: "JPY_100M", fxSeries: "DEXJPUS", fxDirection: "divide" },
-  { id: "pboc", label: "PBOC (중국)", series: "CHNASSETS", unit: "CNY_MM", fxSeries: "DEXCHUS", fxDirection: "divide" },
+  // PBOC(중국 인민은행) 총자산(CHNASSETS)은 FRED에서 삭제되어 뺐습니다(2026-12 확인, FRED 검색에도 대체 시리즈 없음).
+  // 다른 출처를 찾으면 아래 형식으로 다시 넣을 수 있습니다.
+  // { id: "pboc", label: "PBOC (중국)", series: "...", unit: "CNY_MM", fxSeries: "DEXCHUS", fxDirection: "divide" },
 ];
 
-// 글로벌 M2 (자국 통화 기준, 백만 단위 통일 가정). USD 환산 필요.
-export const GLOBAL_M2 = [
-  { id: "us", label: "미국", series: "M2SL", unit: "USD_BN", fxSeries: null },
-  { id: "eu", label: "유로존", series: "MYAGM2EZM196N", unit: "EUR_MM", fxSeries: "DEXUSEU", fxDirection: "multiply" },
-  { id: "cn", label: "중국", series: "MYAGM2CNM189N", unit: "CNY_MM", fxSeries: "DEXCHUS", fxDirection: "divide" },
-  { id: "jp", label: "일본", series: "MYAGM2JPM189N", unit: "JPY_MM", fxSeries: "DEXJPUS", fxDirection: "divide" },
+// 주요국 통화량 증가율 (전년 같은 달 대비 %).
+// 예전에는 각국 M2 "금액"을 달러로 바꿔 합쳤지만, FRED가 유로존·일본 금액 시리즈 갱신을 2023-11에,
+// 중국은 2018-12에 중단해(2026-12 확인) 지금도 갱신되는 "증가율" 시리즈로 바꿨습니다. 중국은 대체 시리즈가 없어 뺐습니다.
+// transform: "yoy" → 금액 시리즈를 받아 전년비 %로 계산 / 없으면 이미 전년비 %인 시리즈
+export const MONEY_GROWTH = [
+  { id: "us", label: "미국 M2", series: "M2SL", transform: "yoy", limit: 150 },
+  { id: "eu", label: "유로존 M3", series: "EA19MABMM301GYSAM", limit: 130 },
+  { id: "jp", label: "일본 M3", series: "JPNMABMM301GYSAM", limit: 130 },
 ];
 
 export const DXY_SERIES = "DTWEXBGS"; // ICE DXY 자체는 FRED 미제공. 무역가중 달러지수(Broad)로 대체.

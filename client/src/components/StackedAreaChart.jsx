@@ -45,6 +45,7 @@ export default function StackedAreaChart({ data, groups }) {
               fillOpacity={0.55}
               strokeWidth={1.5}
               dot={false}
+              isAnimationActive={false} /* 그리기 애니메이션이 중간에 멈춰 빈 차트로 보이는 문제 방지 */
             />
           ))}
         </AreaChart>

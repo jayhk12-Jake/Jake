@@ -50,6 +50,7 @@ export default function NetLiquidityChart({ series }) {
             fill="url(#netLiquidityFill)"
             dot={false}
             activeDot={{ r: 4 }}
+            isAnimationActive={false} /* 그리기 애니메이션이 중간에 멈춰 빈 차트로 보이는 문제 방지 */
           />
         </AreaChart>
       </ResponsiveContainer>

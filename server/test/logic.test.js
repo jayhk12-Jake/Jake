@@ -7,6 +7,7 @@ import { parseChartResult, summarizeQuote } from "../src/services/yahoo.js";
 import { parseRecentFilings, classifySic } from "../src/services/sec.js";
 import { rankByVolume } from "../src/services/krx.js";
 import { toYoY, mergeDaily } from "../src/routes/macro.js";
+import { mergeMonthly } from "../src/routes/m2.js";
 import { parseSymbols, normalizeSymbol } from "../src/config/watchlist.js";
 
 const DAY = 86400;
@@ -106,6 +107,20 @@ test("금리 병합: 빈 날은 직전 값으로 채운다", () => {
   assert.deepEqual(merged, [
     { date: "2026-01-02", ust10y: 4.1, fedRate: 4.5 },
     { date: "2026-01-05", ust10y: 4.2, fedRate: 4.25 },
+  ]);
+});
+
+test("통화량 증가율 차트: 같은 달끼리 묶고 기간 밖은 뺀다", () => {
+  const rows = mergeMonthly(
+    [
+      { id: "us", series: [{ date: "2020-01-01", value: 9 }, { date: "2026-01-01", value: 4.5 }] },
+      { id: "jp", series: [{ date: "2026-01-01", value: 1.2 }, { date: "2026-02-01", value: 1.1 }] },
+    ],
+    "2025-01-01"
+  );
+  assert.deepEqual(rows, [
+    { date: "2026-01-01", us: 4.5, jp: 1.2 },
+    { date: "2026-02-01", jp: 1.1 },
   ]);
 });
 

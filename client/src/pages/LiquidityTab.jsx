@@ -7,6 +7,7 @@ import Term from "../components/Term.jsx";
 import NetLiquidityChart from "../components/NetLiquidityChart.jsx";
 import StackedAreaChart from "../components/StackedAreaChart.jsx";
 import DxyFxPanel from "../components/DxyFxPanel.jsx";
+import MultiLineChart from "../components/MultiLineChart.jsx";
 import { mergeByDate } from "../mergeSeries.js";
 import { formatUsdFromMillions } from "../format.js";
 
@@ -69,13 +70,16 @@ export default function LiquidityTab() {
 
       <Section
         title={<Term k="balanceSheet">주요국 중앙은행 대차대조표</Term>}
-        desc="Fed / ECB / BOJ / PBOC 총자산을 USD로 환산해 합산했습니다."
+        desc="미국(Fed) / 유럽(ECB) / 일본(BOJ) 중앙은행 총자산을 USD로 환산해 합산했습니다. 중국(PBOC)은 FRED가 데이터 제공을 중단해 빠졌습니다."
       >
         <AsyncBoundary state={centralBanks}>
           {(data) => (
             <>
               <div className="grid tiles-grid" style={{ marginBottom: 16 }}>
-                <StatTile label="4대 중앙은행 합계" value={formatUsdFromMillions(data.latestTotalUsdMillions)} />
+                <StatTile
+                  label={`${data.banks.length}개 중앙은행 합계`}
+                  value={formatUsdFromMillions(data.latestTotalUsdMillions)}
+                />
                 {data.banks.map((bank) => (
                   <StatTile
                     key={bank.id}
@@ -86,9 +90,14 @@ export default function LiquidityTab() {
                 ))}
               </div>
               <StackedAreaChart
-                data={mergeByDate(data.banks)}
+                data={data.chart ?? mergeByDate(data.banks)}
                 groups={data.banks.map((b) => ({ id: b.id, label: b.label }))}
               />
+              {data.missing?.length > 0 && (
+                <div className="warn-box small" style={{ marginTop: 8 }}>
+                  받지 못한 데이터: {data.missing.map((m) => `${m.label} (${m.error})`).join(", ")}
+                </div>
+              )}
             </>
           )}
         </AsyncBoundary>
@@ -97,29 +106,45 @@ export default function LiquidityTab() {
       <Section
         title={
           <>
-            글로벌 <Term k="m2">M2 통화량</Term>
+            주요국 <Term k="m2">통화량</Term> 증가율
           </>
         }
-        desc="미국 / 유로존 / 중국 / 일본 M2를 USD로 환산해 합산했습니다."
+        desc="시중에 풀린 돈이 1년 전보다 몇 % 늘었는지입니다. 높아지면 돈이 많이 풀리는 중, 마이너스면 줄어드는 중이라는 뜻입니다. (중국은 FRED가 데이터 제공을 중단해 빠졌습니다.)"
       >
         <AsyncBoundary state={globalM2}>
           {(data) => (
             <>
               <div className="grid tiles-grid" style={{ marginBottom: 16 }}>
-                <StatTile label="글로벌 M2 합계" value={formatUsdFromMillions(data.latestTotalUsdMillions)} />
                 {data.countries.map((c) => (
                   <StatTile
                     key={c.id}
                     label={c.label}
-                    value={formatUsdFromMillions(c.series[c.series.length - 1]?.usdMillions)}
-                    asOf={c.series[c.series.length - 1]?.date}
+                    value={c.latest ? `${c.latest.value > 0 ? "+" : ""}${c.latest.value.toFixed(1)}%` : "—"}
+                    deltaPct={c.latest && c.previous ? c.latest.value - c.previous.value : null}
+                    deltaUnit="%p"
+                    tone="neutral"
+                    deltaLabel="전월 대비"
+                    asOf={c.latest?.date?.slice(0, 7)}
                   />
                 ))}
               </div>
-              <StackedAreaChart
-                data={mergeByDate(data.countries)}
-                groups={data.countries.map((c) => ({ id: c.id, label: c.label }))}
-              />
+              <div className="card">
+                <MultiLineChart
+                  data={data.chart}
+                  lines={data.countries.map((c) => ({ id: c.id, label: c.label }))}
+                  formatValue={(v) => `${v.toFixed(0)}%`}
+                  zeroLine
+                />
+                <div className="data-source-note">
+                  전년 같은 달 대비 증가율 · 출처: <Term k="fred">FRED</Term> (미국 M2, OECD 유로존·일본 M3) · 나라마다
+                  발표가 늦어 최신 달이 다를 수 있습니다
+                </div>
+              </div>
+              {data.missing?.length > 0 && (
+                <div className="warn-box small" style={{ marginTop: 8 }}>
+                  받지 못한 데이터: {data.missing.map((m) => `${m.label} (${m.error})`).join(", ")}
+                </div>
+              )}
             </>
           )}
         </AsyncBoundary>
