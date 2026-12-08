@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api } from "../api.js";
+import { api, DEFAULT_WATCHLIST } from "../api.js";
 import { useApiData } from "../useApiData.js";
 import Section from "../components/Section.jsx";
 import AsyncBoundary from "../components/AsyncBoundary.jsx";
@@ -11,7 +11,7 @@ import StockDetail from "../components/StockDetail.jsx";
 import { formatPrice } from "../format.js";
 
 const STORAGE_KEY = "dashboard.watchlist";
-const DEFAULT_SYMBOLS = ["SPY", "QQQ", "SCHD", "AAPL", "MSFT", "NVDA", "GOOGL", "AMZN"];
+const DEFAULT_SYMBOLS = DEFAULT_WATCHLIST;
 const MAX_SYMBOLS = 20;
 // 서버와 같은 규칙: 영문·숫자로 시작, 점(.) 하이픈(-) ^ = 허용. 예) BRK-B, 005930.KS, ^GSPC
 const SYMBOL_RE = /^[A-Z0-9^][A-Z0-9.\-=^]{0,14}$/;
@@ -33,7 +33,11 @@ export default function WatchlistTab() {
   const [inputError, setInputError] = useState("");
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(symbols));
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(symbols));
+    } catch {
+      // 저장소를 쓸 수 없는 환경(사생활 보호 모드 등)에서는 저장만 건너뜁니다.
+    }
   }, [symbols]);
 
   const state = useApiData(() => api.watchlist(symbols), [symbols.join(",")]);

@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:snapshot": "VITE_SNAPSHOT=1 vite build && node scripts/make-snapshot.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",

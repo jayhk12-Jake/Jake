@@ -5,6 +5,8 @@ import VolumeTab from "./pages/VolumeTab.jsx";
 import LiquidityTab from "./pages/LiquidityTab.jsx";
 import StatusTab from "./pages/StatusTab.jsx";
 import GlossaryTab from "./pages/GlossaryTab.jsx";
+import SnapshotBanner from "./components/SnapshotBanner.jsx";
+import { IS_SNAPSHOT } from "./api.js";
 
 // 탭 목록. 주소 끝의 #watchlist 같은 표시로 어느 탭인지 기억하므로,
 // 새로고침하거나 즐겨찾기해도 같은 탭이 열립니다.
@@ -42,6 +44,8 @@ export default function App() {
         <h1>투자 대시보드</h1>
         <span className="subtitle">관심 종목 · 경제지표 · 거래량 · 유동성 — ⓘ를 누르면 용어 설명이 나옵니다</span>
       </header>
+
+      {IS_SNAPSHOT && <SnapshotBanner />}
 
       <nav className="tabs" aria-label="대시보드 탭">
         {TABS.map((t) => (

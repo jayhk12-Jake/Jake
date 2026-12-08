@@ -524,3 +524,14 @@ tr.selected td { background: color-mix(in srgb, var(--accent) 10%, transparent);
   table { font-size: 12.5px; }
   .icon-btn { padding: 4px; }
 }
+
+/* 미리보기(스냅샷) 안내 */
+.snapshot-banner {
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface-1));
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 13px;
+  line-height: 1.55;
+  margin: -8px 0 20px;
+}
