@@ -9,9 +9,9 @@ export default defineConfig({
       registerType: "autoUpdate",
       includeAssets: ["apple-touch-icon.png"],
       manifest: {
-        name: "글로벌 유동성 모니터링 대시보드",
-        short_name: "유동성 대시보드",
-        description: "Fed 순유동성, 중앙은행 대차대조표, 글로벌 M2, DXY/환율, 거래량 Top10",
+        name: "투자 대시보드",
+        short_name: "투자 대시보드",
+        description: "관심 종목, 경제지표, 거래량 순위, 글로벌 유동성 대시보드",
         lang: "ko",
         start_url: "/",
         display: "standalone",

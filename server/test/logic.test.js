@@ -1,0 +1,115 @@
+// 계산 로직 자동 테스트 (외부 인터넷 없이 실행됩니다).
+//   cd server
+//   npm test
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { parseChartResult, summarizeQuote } from "../src/services/yahoo.js";
+import { parseRecentFilings, classifySic } from "../src/services/sec.js";
+import { rankByVolume } from "../src/services/krx.js";
+import { toYoY, mergeDaily } from "../src/routes/macro.js";
+import { parseSymbols, normalizeSymbol } from "../src/config/watchlist.js";
+
+const DAY = 86400;
+
+function sampleChart() {
+  const start = Date.UTC(2025, 11, 1, 20) / 1000; // 미국 장 마감 무렵
+  const timestamp = Array.from({ length: 30 }, (_, i) => start + i * DAY);
+  const close = timestamp.map((_, i) => (i === 5 ? null : 100 + i)); // 5번째 날은 값 없음
+  return {
+    meta: {
+      currency: "USD",
+      longName: "Test Inc.",
+      regularMarketPrice: 129,
+      fiftyTwoWeekHigh: 140,
+      fiftyTwoWeekLow: 90,
+      exchangeTimezoneName: "America/New_York",
+    },
+    timestamp,
+    indicators: { quote: [{ close }] },
+  };
+}
+
+test("Yahoo 차트: 빈 값을 빼고 거래소 시간대 날짜로 바꾼다", () => {
+  const { series } = parseChartResult(sampleChart());
+  assert.equal(series.length, 29);
+  assert.equal(series[0].date, "2025-12-01");
+});
+
+test("관심 종목 요약: 등락률·1개월 수익률·52주 범위", () => {
+  const q = summarizeQuote("TEST", parseChartResult(sampleChart()));
+  assert.equal(q.price, 129);
+  assert.ok(Math.abs(q.changePct - ((129 - 128) / 128) * 100) < 1e-9);
+  assert.ok(Math.abs(q.return1m - ((129 - 108) / 108) * 100) < 1e-9); // 21거래일 전 = 108
+  assert.equal(q.high52, 140);
+  assert.equal(q.low52, 90);
+});
+
+test("SEC 공시: 주요 공시만 골라 원문 주소를 만든다", () => {
+  const subs = {
+    filings: {
+      recent: {
+        form: ["4", "8-K", "10-Q", "10-K"],
+        filingDate: ["2026-12-01", "2026-11-01", "2026-10-31", "2026-09-30"],
+        reportDate: ["", "2026-10-30", "2026-09-27", "2026-09-27"],
+        accessionNumber: ["0000320193-26-000001", "0000320193-26-000002", "0000320193-26-000003", "0000320193-26-000004"],
+        primaryDocument: ["a.xml", "b.htm", "c.htm", "e.htm"],
+      },
+    },
+  };
+  const rows = parseRecentFilings(320193, subs);
+  assert.deepEqual(rows.map((r) => r.form), ["8-K", "10-Q", "10-K"]);
+  assert.equal(rows[0].url, "https://www.sec.gov/Archives/edgar/data/320193/000032019326000002/b.htm");
+});
+
+test("업종 분류: SIC 코드로 기술주/경기방어주/기타", () => {
+  assert.equal(classifySic(3674), "tech"); // 반도체 (엔비디아)
+  assert.equal(classifySic(3571), "tech"); // 컴퓨터 (애플)
+  assert.equal(classifySic(7372), "tech"); // 소프트웨어 (MS)
+  assert.equal(classifySic(2834), "defensive"); // 의약품 (화이자)
+  assert.equal(classifySic(2080), "defensive"); // 음료 (코카콜라)
+  assert.equal(classifySic(4911), "defensive"); // 전력
+  assert.equal(classifySic(5331), "defensive"); // 할인점 (월마트)
+  assert.equal(classifySic(3711), "other"); // 자동차 (테슬라)
+  assert.equal(classifySic(6022), "other"); // 은행
+  assert.equal(classifySic(null), "unknown"); // ETF 등
+});
+
+test("국내 거래량 순위: 코넥스 제외, 거래량 내림차순", () => {
+  const items = [
+    { srtnCd: "000001", itmsNm: "가", mrktCtg: "KOSPI", clpr: "1000", fltRt: "1.5", trqu: "500", trPrc: "500000" },
+    { srtnCd: "000002", itmsNm: "나", mrktCtg: "KOSDAQ", clpr: "2000", fltRt: "-0.5", trqu: "900", trPrc: "1800000" },
+    { srtnCd: "000003", itmsNm: "다", mrktCtg: "KONEX", clpr: "3000", fltRt: "0", trqu: "99999", trPrc: "1" },
+  ];
+  const rows = rankByVolume(items, 30);
+  assert.deepEqual(rows.map((r) => r.name), ["나", "가"]);
+  assert.equal(rows[0].rank, 1);
+  assert.equal(rows[0].changePct, -0.5);
+});
+
+test("물가 전년비: 1년 전 같은 달과 비교", () => {
+  const obs = [];
+  for (let y = 2024; y <= 2025; y++)
+    for (let m = 1; m <= 12; m++) obs.push({ date: `${y}-${String(m).padStart(2, "0")}-01`, value: y === 2024 ? 300 : 309 });
+  const yoy = toYoY(obs);
+  assert.equal(yoy.length, 12);
+  assert.ok(Math.abs(yoy[0].value - 3) < 1e-9);
+});
+
+test("금리 병합: 빈 날은 직전 값으로 채운다", () => {
+  const merged = mergeDaily(
+    {
+      ust10y: [{ date: "2026-01-02", value: 4.1 }, { date: "2026-01-05", value: 4.2 }],
+      fedRate: [{ date: "2026-01-01", value: 4.5 }, { date: "2026-01-04", value: 4.25 }],
+    },
+    "ust10y"
+  );
+  assert.deepEqual(merged, [
+    { date: "2026-01-02", ust10y: 4.1, fedRate: 4.5 },
+    { date: "2026-01-05", ust10y: 4.2, fedRate: 4.25 },
+  ]);
+});
+
+test("종목 코드 검사: 이상한 입력은 걸러낸다", () => {
+  assert.deepEqual(parseSymbols("aapl, brk-b,005930.ks,^gspc,DROP TABLE,aapl"), ["AAPL", "BRK-B", "005930.KS", "^GSPC"]);
+  assert.equal(normalizeSymbol("../etc"), null);
+});

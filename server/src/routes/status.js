@@ -76,7 +76,7 @@ async function check(source) {
   }
 }
 
-async function runChecks() {
+export async function runChecks() {
   return {
     checkedAt: new Date().toISOString(),
     sources: await Promise.all(SOURCES.map(check)),

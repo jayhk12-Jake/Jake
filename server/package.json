@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "start": "node src/index.js",
-    "dev": "node --watch src/index.js"
+    "dev": "node --watch src/index.js",
+    "test": "node --test",
+    "check": "node scripts/check-apis.js"
   },
   "dependencies": {
     "cors": "^2.8.5",
