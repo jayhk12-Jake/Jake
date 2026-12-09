@@ -6,8 +6,8 @@ import { formatKst } from "../format.js";
 const CHECKS = [
   { name: "경제지표", failed: (r) => r["/api/macro"]?.status >= 400 },
   { name: "유동성", failed: (r) => r["/api/net-liquidity"]?.status >= 400 },
-  { name: "미국 거래량", failed: (r) => r["/api/stocks/top-volume"]?.body?.global?.ok === false },
-  { name: "국내 거래량", failed: (r) => r["/api/stocks/top-volume"]?.body?.domestic?.ok === false },
+  { name: "국내 거래량", failed: (r) => r["/api/stocks/top-volume/kr"]?.status >= 400 },
+  { name: "미국 거래량", failed: (r) => r["/api/stocks/top-volume/us"]?.status >= 400 },
 ];
 
 // 미리보기(스냅샷) 페이지 맨 위에 붙는 안내. 언제 받은 데이터인지, 무엇이 빠졌는지 알려줍니다.

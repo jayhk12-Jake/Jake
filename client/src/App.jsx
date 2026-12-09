@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import WatchlistTab from "./pages/WatchlistTab.jsx";
 import MacroTab from "./pages/MacroTab.jsx";
-import VolumeTab from "./pages/VolumeTab.jsx";
+import { KrVolumeTab, UsVolumeTab } from "./pages/VolumeTabs.jsx";
+import VolatilityTab from "./pages/VolatilityTab.jsx";
 import LiquidityTab from "./pages/LiquidityTab.jsx";
 import StatusTab from "./pages/StatusTab.jsx";
 import GlossaryTab from "./pages/GlossaryTab.jsx";
@@ -13,14 +14,20 @@ import { IS_SNAPSHOT } from "./api.js";
 const TABS = [
   { id: "watchlist", label: "관심 종목", Component: WatchlistTab },
   { id: "macro", label: "경제지표", Component: MacroTab },
-  { id: "volume", label: "거래량 순위", Component: VolumeTab },
+  { id: "kr-volume", label: "국내 거래량", Component: KrVolumeTab },
+  { id: "us-volume", label: "미국 거래량", Component: UsVolumeTab },
+  { id: "volatility", label: "변동성", Component: VolatilityTab },
   { id: "liquidity", label: "유동성", Component: LiquidityTab },
   { id: "status", label: "연결 상태", Component: StatusTab },
   { id: "glossary", label: "용어 사전", Component: GlossaryTab },
 ];
 
+// 예전 주소(#volume)로 즐겨찾기한 경우를 위한 연결
+const OLD_IDS = { volume: "kr-volume" };
+
 function tabFromHash() {
-  const id = window.location.hash.replace("#", "");
+  const raw = window.location.hash.replace("#", "");
+  const id = OLD_IDS[raw] || raw;
   return TABS.some((t) => t.id === id) ? id : TABS[0].id;
 }
 
@@ -42,7 +49,7 @@ export default function App() {
     <div className="app">
       <header className="app-header">
         <h1>투자 대시보드</h1>
-        <span className="subtitle">관심 종목 · 경제지표 · 거래량 · 유동성 — ⓘ를 누르면 용어 설명이 나옵니다</span>
+        <span className="subtitle">관심 종목 · 경제지표 · 거래량 · 변동성 · 유동성 — ⓘ를 누르면 용어 설명이 나옵니다</span>
       </header>
 
       {IS_SNAPSHOT && <SnapshotBanner />}

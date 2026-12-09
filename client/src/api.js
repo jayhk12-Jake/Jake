@@ -46,8 +46,13 @@ async function get(path) {
 const enc = encodeURIComponent;
 
 export const DEFAULT_WATCHLIST = ["SPY", "QQQ", "SCHD", "AAPL", "MSFT", "NVDA", "GOOGL", "AMZN"];
+// 변동성 탭 기본 종목 (server/src/routes/volatility.js의 VOLATILITY_DEFAULTS와 같게)
+export const VOLATILITY_DEFAULTS = ["^KS11", "^KQ11", "005930.KS", "000660.KS", "^GSPC", "^IXIC", "SPY", "QQQ", "AAPL", "NVDA"];
+
 export const paths = {
   watchlist: (symbols) => `/api/watchlist?symbols=${enc(symbols.join(","))}`,
+  volatility: (symbols) => `/api/volatility?symbols=${enc(symbols.join(","))}`,
+  volatilityDetail: (symbol) => `/api/volatility/${enc(symbol)}`,
   history: (symbol, range) => `/api/stock/${enc(symbol)}/history?range=${enc(range)}`,
   filings: (symbol) => `/api/stock/${enc(symbol)}/filings`,
 };
@@ -62,14 +67,28 @@ async function snapshotWatchlist(symbols) {
   };
 }
 
+// 미리보기에서는 기본 종목 응답에서 고른 종목만 추려 보여줍니다.
+async function snapshotVolatility(symbols) {
+  const all = await getFromSnapshot(paths.volatility(VOLATILITY_DEFAULTS));
+  const bySymbol = new Map(all.rows.map((r) => [r.symbol, r]));
+  return {
+    ...all,
+    rows: symbols.map((s) => bySymbol.get(s) || { ok: false, symbol: s, error: SNAPSHOT_MISSING }),
+  };
+}
+
 export const api = {
   // 유동성 탭
   netLiquidity: () => get("/api/net-liquidity"),
   centralBanks: () => get("/api/central-banks"),
   globalM2: () => get("/api/global-m2"),
   dxyFx: () => get("/api/dxy-fx"),
-  // 거래량 순위 탭
-  topVolume: () => get("/api/stocks/top-volume"),
+  // 국내 거래량 / 미국 거래량 탭
+  topVolumeKr: () => get("/api/stocks/top-volume/kr"),
+  topVolumeUs: () => get("/api/stocks/top-volume/us"),
+  // 변동성 탭
+  volatility: (symbols) => (IS_SNAPSHOT ? snapshotVolatility(symbols) : get(paths.volatility(symbols))),
+  volatilityDetail: (symbol) => get(paths.volatilityDetail(symbol)),
   // 관심 종목 탭
   watchlist: (symbols) => (IS_SNAPSHOT ? snapshotWatchlist(symbols) : get(paths.watchlist(symbols))),
   history: (symbol, range) => get(paths.history(symbol, range)),

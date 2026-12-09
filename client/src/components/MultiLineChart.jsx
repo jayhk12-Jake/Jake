@@ -5,7 +5,9 @@ const COLORS = ["var(--series-1)", "var(--series-2)", "var(--series-3)", "var(--
 
 // 여러 선을 한 차트에 그립니다. data: [{date, id1: v, id2: v}], lines: [{id, label}]
 // zeroLine: 0 기준선 표시(증가율처럼 플러스/마이너스가 의미 있는 값)
-export default function MultiLineChart({ data, lines, formatValue = (v) => v, zeroLine = false, height = 280 }) {
+// lines의 각 항목에 color를 주면 그 색을, 없으면 기본 색 순서를 씁니다.
+export default function MultiLineChart({ data, lines, formatValue = (v) => v, axisFormat, zeroLine = false, height = 280 }) {
+  const colorOf = (l, i) => l.color || COLORS[i % COLORS.length];
   return (
     <>
       <ResponsiveContainer width="100%" height={height}>
@@ -24,8 +26,8 @@ export default function MultiLineChart({ data, lines, formatValue = (v) => v, ze
             tick={{ fill: "var(--text-muted)", fontSize: 11 }}
             axisLine={false}
             tickLine={false}
-            tickFormatter={formatValue}
-            width={52}
+            tickFormatter={axisFormat || formatValue}
+            width={60}
           />
           {zeroLine && <ReferenceLine y={0} stroke="var(--baseline)" />}
           <Tooltip content={<ChartTooltip formatValue={(v) => (v == null ? "—" : formatValue(v))} />} />
@@ -35,8 +37,8 @@ export default function MultiLineChart({ data, lines, formatValue = (v) => v, ze
               type="monotone"
               dataKey={l.id}
               name={l.label}
-              stroke={COLORS[i % COLORS.length]}
-              strokeWidth={2}
+              stroke={colorOf(l, i)}
+              strokeWidth={l.width || 2}
               dot={false}
               connectNulls
               isAnimationActive={false}
@@ -47,7 +49,7 @@ export default function MultiLineChart({ data, lines, formatValue = (v) => v, ze
       <div className="legend-row">
         {lines.map((l, i) => (
           <span key={l.id} className="legend-item">
-            <span className="legend-dot" style={{ background: COLORS[i % COLORS.length] }} />
+            <span className="legend-dot" style={{ background: colorOf(l, i) }} />
             {l.label}
           </span>
         ))}

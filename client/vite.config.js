@@ -18,7 +18,7 @@ export default defineConfig({
         manifest: {
           name: "투자 대시보드",
           short_name: "투자 대시보드",
-          description: "관심 종목, 경제지표, 거래량 순위, 글로벌 유동성 대시보드",
+          description: "관심 종목, 경제지표, 거래량 순위, 변동성, 글로벌 유동성 대시보드",
           lang: "ko",
           start_url: "/",
           display: "standalone",

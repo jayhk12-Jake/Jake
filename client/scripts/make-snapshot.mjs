@@ -4,7 +4,7 @@
 // 결과: client/dist-snapshot/ 폴더 (index.html + snapshot.json). 아무 정적 호스팅에 올려도 열립니다.
 // 다른 주소의 서버를 쓰려면 SNAPSHOT_API=https://서버주소 를 붙입니다.
 import { readFile, writeFile } from "node:fs/promises";
-import { DEFAULT_WATCHLIST, paths } from "./snapshot-paths.mjs";
+import { DEFAULT_WATCHLIST, VOLATILITY_DEFAULTS, paths } from "./snapshot-paths.mjs";
 
 const API = process.env.SNAPSHOT_API || "http://localhost:4000";
 const OUT = new URL("../dist-snapshot/", import.meta.url);
@@ -13,7 +13,10 @@ const RANGES = ["1mo", "6mo", "1y", "5y"];
 const list = [
   "/api/status",
   "/api/macro",
-  "/api/stocks/top-volume",
+  "/api/stocks/top-volume/kr",
+  "/api/stocks/top-volume/us",
+  paths.volatility(VOLATILITY_DEFAULTS),
+  ...VOLATILITY_DEFAULTS.map((s) => paths.volatilityDetail(s)),
   "/api/net-liquidity",
   "/api/central-banks",
   "/api/global-m2",
@@ -44,7 +47,7 @@ let html = await readFile(htmlUrl, "utf8");
 if (!html.includes('name="claude:search"')) {
   html = html.replace(
     "</title>",
-    '</title>\n    <meta name="claude:search" content="주식 투자 대시보드의 미리보기입니다. 관심 종목 시세와 차트, SEC 공시, 미국 거래량 상위 100(기술주·경기방어주 필터), 데이터 연결 상태를 탭으로 봅니다. 전문 용어 옆 i 표시를 누르면 쉬운 설명이 나옵니다." />'
+    '</title>\n    <meta name="claude:search" content="주식 투자 대시보드의 미리보기입니다. 관심 종목 시세와 차트, SEC 공시, 국내 거래량 상위 30, 미국 거래량 상위 100(기술주·경기방어주 필터), 90·180·270일 이동평균선 기준 변동성, 데이터 연결 상태를 탭으로 봅니다. 전문 용어 옆 i 표시를 누르면 쉬운 설명이 나옵니다." />'
   );
   await writeFile(htmlUrl, html);
 }

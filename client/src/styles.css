@@ -535,3 +535,9 @@ tr.selected td { background: color-mix(in srgb, var(--accent) 10%, transparent);
   line-height: 1.55;
   margin: -8px 0 20px;
 }
+
+/* 변동성 탭 */
+.tag-up { background: color-mix(in srgb, var(--price-up) 14%, transparent); color: var(--price-up); }
+.tag-down { background: color-mix(in srgb, var(--price-down) 14%, transparent); color: var(--price-down); }
+.guide-box ul { margin: 0 0 8px; padding-left: 18px; line-height: 1.6; }
+.guide-box li + li { margin-top: 4px; }

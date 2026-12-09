@@ -138,3 +138,30 @@ test("parseDataGoKr: JSON/XML 인증 오류와 정상 응답을 해석", async (
   const ok = JSON.stringify({ response: { header: { resultCode: "00" }, body: { items: { item: { srtnCd: "005930" } } } } });
   assert.deepEqual(parseDataGoKr(ok, 200), [{ srtnCd: "005930" }]);
 });
+
+test("movingAverage: 앞쪽은 null, 이후는 n일 평균", async () => {
+  const { movingAverage } = await import("../src/services/volatility.js");
+  assert.deepEqual(movingAverage([1, 2, 3, 4, 5], 3), [null, null, 2, 3, 4]);
+});
+
+test("rollingVolatility: 일정한 비율로 오르면 변동성 0, 출렁이면 0보다 큼", async () => {
+  const { rollingVolatility } = await import("../src/services/volatility.js");
+  const steady = Array.from({ length: 30 }, (_, i) => 100 * 1.01 ** i);
+  assert.ok(Math.abs(rollingVolatility(steady, 20).at(-1)) < 1e-9);
+  const zigzag = Array.from({ length: 30 }, (_, i) => (i % 2 ? 110 : 100));
+  assert.ok(rollingVolatility(zigzag, 20).at(-1) > 100);
+});
+
+test("computeVolatility: 꾸준한 상승은 정배열, 하락은 역배열", async () => {
+  const { computeVolatility } = await import("../src/services/volatility.js");
+  const mk = (f) => Array.from({ length: 600 }, (_, i) => ({ date: `d${i}`, close: f(i) }));
+  const up = computeVolatility(mk((i) => 100 + i));
+  assert.equal(up.summary.alignment, "bull");
+  assert.equal(up.chart.length, 252);
+  assert.ok(up.summary.ma[90].deviation > 0);
+  assert.equal(up.summary.ranges[90].position, 100);
+  // 90일 단순평균: 마지막 90개(510~599 → 610~699)의 평균 = 654.5
+  assert.equal(up.summary.ma[90].value, 654.5);
+  assert.equal(computeVolatility(mk((i) => 1000 - i)).summary.alignment, "bear");
+  assert.throws(() => computeVolatility(mk((i) => i + 1).slice(0, 50)), /너무 적습니다/);
+});

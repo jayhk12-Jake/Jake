@@ -4,8 +4,12 @@ const enc = encodeURIComponent;
 
 export const DEFAULT_WATCHLIST = ["SPY", "QQQ", "SCHD", "AAPL", "MSFT", "NVDA", "GOOGL", "AMZN"];
 
+export const VOLATILITY_DEFAULTS = ["^KS11", "^KQ11", "005930.KS", "000660.KS", "^GSPC", "^IXIC", "SPY", "QQQ", "AAPL", "NVDA"];
+
 export const paths = {
   watchlist: (symbols) => `/api/watchlist?symbols=${enc(symbols.join(","))}`,
+  volatility: (symbols) => `/api/volatility?symbols=${enc(symbols.join(","))}`,
+  volatilityDetail: (symbol) => `/api/volatility/${enc(symbol)}`,
   history: (symbol, range) => `/api/stock/${enc(symbol)}/history?range=${enc(range)}`,
   filings: (symbol) => `/api/stock/${enc(symbol)}/filings`,
 };

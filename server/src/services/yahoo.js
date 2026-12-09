@@ -70,11 +70,12 @@ const BROWSER_HEADERS = {
  * 종목의 가격 이력과 기본 정보를 가져옵니다.
  * @returns {Promise<{meta: object, series: {date: string, close: number}[]}>}
  */
-export async function fetchChart(symbol, range = "1y") {
-  const interval = CHART_RANGES[range];
-  if (!interval) throw new Error(`지원하지 않는 기간입니다: ${range}`);
+export async function fetchChart(symbol, range = "1y", interval = CHART_RANGES[range]) {
+  if (!CHART_RANGES[range] || !["1d", "1wk"].includes(interval)) {
+    throw new Error(`지원하지 않는 기간입니다: ${range}`);
+  }
 
-  const { value } = await withCache(`yahoo:chart:${symbol}:${range}`, CHART_TTL_MS, async () => {
+  const { value } = await withCache(`yahoo:chart:${symbol}:${range}:${interval}`, CHART_TTL_MS, async () => {
     const url = new URL(YAHOO_CHART_URL + encodeURIComponent(symbol));
     url.searchParams.set("range", range);
     url.searchParams.set("interval", interval);

@@ -17,60 +17,54 @@ const FILTERS = [
 
 const CATEGORY_CLASS = { tech: "tag-tech", defensive: "tag-def", other: "tag-other", unknown: "tag-other" };
 
-export default function VolumeTab() {
-  const state = useApiData(api.topVolume, []);
+function RefreshButton({ state }) {
+  return (
+    <button type="button" className="btn btn-ghost" onClick={state.reload} disabled={state.status === "loading"}>
+      {state.status === "loading" ? "갱신 중…" : "새로고침"}
+    </button>
+  );
+}
+
+// "미국 거래량" 탭
+export function UsVolumeTab() {
+  const state = useApiData(api.topVolumeUs, []);
   const [filter, setFilter] = useState("all");
 
   return (
-    <>
-      <Section
-        title={
-          <>
-            미국 <Term k="volume">거래량</Term> 상위 100
-          </>
-        }
-        desc="오늘(미국 시간) 가장 많이 거래된 미국 주식입니다. 업종 버튼으로 기술주·경기방어주만 골라 볼 수 있습니다. 처음 열 때는 업종 분류 때문에 10~20초 걸릴 수 있습니다."
-        actions={
-          <button type="button" className="btn btn-ghost" onClick={state.reload} disabled={state.status === "loading"}>
-            {state.status === "loading" ? "갱신 중…" : "새로고침"}
-          </button>
-        }
-      >
-        <AsyncBoundary state={state} loadingText="미국 거래량 상위 100개와 업종 정보를 불러오는 중… (처음엔 10~20초)">
-          {(data) =>
-            data.global.ok ? (
-              <UsTable global={data.global} filter={filter} setFilter={setFilter} />
-            ) : (
-              <div className="card error-box">미국 데이터 오류: {data.global.error}</div>
-            )
-          }
-        </AsyncBoundary>
-      </Section>
+    <Section
+      title={
+        <>
+          미국 <Term k="volume">거래량</Term> 상위 100
+        </>
+      }
+      desc="오늘(미국 시간) 가장 많이 거래된 미국 주식입니다. 업종 버튼으로 기술주·경기방어주만 골라 볼 수 있습니다. 처음 열 때는 업종 분류 때문에 10~20초 걸릴 수 있습니다."
+      actions={<RefreshButton state={state} />}
+    >
+      <AsyncBoundary state={state} loadingText="미국 거래량 상위 100개와 업종 정보를 불러오는 중… (처음엔 10~20초)">
+        {(data) => <UsTable global={data} filter={filter} setFilter={setFilter} />}
+      </AsyncBoundary>
+    </Section>
+  );
+}
 
-      <Section
-        title={
-          <>
-            국내 <Term k="volume">거래량</Term> 상위 30
-          </>
-        }
-        desc="코스피·코스닥 전체에서 거래량이 가장 많았던 종목입니다. 공공데이터포털 자료라 전날 장 마감 기준입니다(실시간 아님)."
-      >
-        <AsyncBoundary state={state}>
-          {(data) =>
-            data.domestic.ok ? (
-              <KrTable domestic={data.domestic} />
-            ) : (
-              <div className="card error-box">
-                <div>국내 데이터 오류: {data.domestic.error}</div>
-                <div className="small" style={{ marginTop: 6 }}>
-                  <Term k="dataGoKr">공공데이터포털</Term> 키를 받는 방법은 <a href="#status">연결 상태 탭</a>에 있습니다.
-                </div>
-              </div>
-            )
-          }
-        </AsyncBoundary>
-      </Section>
-    </>
+// "국내 거래량" 탭
+export function KrVolumeTab() {
+  const state = useApiData(api.topVolumeKr, []);
+
+  return (
+    <Section
+      title={
+        <>
+          국내 <Term k="volume">거래량</Term> 상위 30
+        </>
+      }
+      desc="코스피·코스닥 전체에서 거래량이 가장 많았던 종목입니다. 공공데이터포털 자료라 전날 장 마감 기준입니다(실시간 아님). 오류가 나면 연결 상태 탭에서 공공데이터포털 키 안내를 확인하세요."
+      actions={<RefreshButton state={state} />}
+    >
+      <AsyncBoundary state={state} loadingText="국내 거래량 상위 30개를 불러오는 중…">
+        {(data) => <KrTable domestic={data} />}
+      </AsyncBoundary>
+    </Section>
   );
 }
 
