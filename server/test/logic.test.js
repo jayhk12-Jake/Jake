@@ -165,3 +165,51 @@ test("computeVolatility: 꾸준한 상승은 정배열, 하락은 역배열", as
   assert.equal(computeVolatility(mk((i) => 1000 - i)).summary.alignment, "bear");
   assert.throws(() => computeVolatility(mk((i) => i + 1).slice(0, 50)), /너무 적습니다/);
 });
+
+test("buildInsights: 기준에 맞게 우호적/부담을 판단하고, 데이터가 없어도 멈추지 않음", async () => {
+  const { buildInsights } = await import("../../client/src/insights.js");
+  const ind = (id, value, change = 0) => ({ ok: true, id, latest: { date: "2026-12-01", value }, change });
+  const hawkish = buildInsights({
+    macro: { indicators: [ind("fedRate", 4), ind("ust2y", 4.8), ind("ust10y", 5), ind("spread", -0.2), ind("cpi", 3.7, 0.3), ind("vix", 32)] },
+  });
+  const tones = Object.fromEntries(hawkish.sections[0].items.map((i) => [i.id, i.tone]));
+  assert.equal(tones["rate-path"], "negative");
+  assert.equal(tones.curve, "negative");
+  assert.equal(tones.inflation, "negative");
+  assert.equal(tones.vix, "negative");
+  assert.equal(hawkish.overall.label, "신중");
+
+  const dovish = buildInsights({
+    macro: { indicators: [ind("fedRate", 4), ind("ust2y", 3.5), ind("ust10y", 3.4), ind("spread", 0.8), ind("cpi", 2.2, -0.1)] },
+  });
+  assert.equal(dovish.overall.label, "우호적");
+
+  const empty = buildInsights({});
+  assert.equal(empty.sections.length, 0);
+  assert.equal(empty.overall.label, "중립");
+});
+
+test("buildActionPlan: 배분 합계가 투자금과 같고, 시장 판단에 따라 비중이 바뀜", async () => {
+  const { buildActionPlan } = await import("../../client/src/actionPlan.js");
+  const vol = {
+    rows: [
+      { ok: true, symbol: "^GSPC", price: 7258, ma: { 90: { value: 7605 }, 270: { value: 7240 } }, volatility: { 90: 17.6 } },
+      { ok: true, symbol: "^KS11", price: 5328, ma: { 90: { value: 6096 } }, volatility: { 90: 57 } },
+    ],
+  };
+  for (const label of ["신중", "중립", "우호적"]) {
+    const plan = buildActionPlan(100_000_000, { overall: { label, tone: "neutral" } }, { volatility: vol });
+    const total = plan.allocation.reduce((x, a) => x + a.amount, 0);
+    assert.equal(total, 100_000_000, label);
+    for (const a of plan.allocation.filter((x) => x.steps)) {
+      assert.equal(a.steps.reduce((x, s) => x + s.amount, 0), a.amount, `${label} ${a.key} 단계 합계`);
+    }
+    const waiting = plan.today.at(-1).text.match(/([\d,]+)원/)[1].replace(/,/g, "");
+    assert.equal(plan.investedNow + Number(waiting), 100_000_000, `${label} 오늘 투자 + 대기 = 전체`);
+  }
+  const cautious = buildActionPlan(100_000_000, { overall: { label: "신중" } }, { volatility: vol });
+  const bullish = buildActionPlan(100_000_000, { overall: { label: "우호적" } }, { volatility: vol });
+  assert.ok(cautious.investedNow < bullish.investedNow);
+  // 코스피 변동성이 크면 1차 비중을 줄임
+  assert.equal(cautious.allocation.find((a) => a.key === "kr").steps[0].share, 25);
+});

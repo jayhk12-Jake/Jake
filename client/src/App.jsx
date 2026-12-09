@@ -3,6 +3,8 @@ import WatchlistTab from "./pages/WatchlistTab.jsx";
 import MacroTab from "./pages/MacroTab.jsx";
 import { KrVolumeTab, UsVolumeTab } from "./pages/VolumeTabs.jsx";
 import VolatilityTab from "./pages/VolatilityTab.jsx";
+import InsightsTab from "./pages/InsightsTab.jsx";
+import PointsTab from "./pages/PointsTab.jsx";
 import LiquidityTab from "./pages/LiquidityTab.jsx";
 import StatusTab from "./pages/StatusTab.jsx";
 import GlossaryTab from "./pages/GlossaryTab.jsx";
@@ -12,6 +14,8 @@ import { IS_SNAPSHOT } from "./api.js";
 // 탭 목록. 주소 끝의 #watchlist 같은 표시로 어느 탭인지 기억하므로,
 // 새로고침하거나 즐겨찾기해도 같은 탭이 열립니다.
 const TABS = [
+  { id: "insights", label: "시사점", Component: InsightsTab },
+  { id: "points", label: "투자 포인트", Component: PointsTab },
   { id: "watchlist", label: "관심 종목", Component: WatchlistTab },
   { id: "macro", label: "경제지표", Component: MacroTab },
   { id: "kr-volume", label: "국내 거래량", Component: KrVolumeTab },
@@ -49,7 +53,7 @@ export default function App() {
     <div className="app">
       <header className="app-header">
         <h1>투자 대시보드</h1>
-        <span className="subtitle">관심 종목 · 경제지표 · 거래량 · 변동성 · 유동성 — ⓘ를 누르면 용어 설명이 나옵니다</span>
+        <span className="subtitle">시사점 · 관심 종목 · 경제지표 · 거래량 · 변동성 · 유동성 — ⓘ를 누르면 용어 설명이 나옵니다</span>
       </header>
 
       {IS_SNAPSHOT && <SnapshotBanner />}

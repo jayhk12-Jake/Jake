@@ -9,6 +9,7 @@ import watchlistRoutes from "./routes/watchlist.js";
 import macroRoutes from "./routes/macro.js";
 import statusRoutes from "./routes/status.js";
 import volatilityRoutes from "./routes/volatility.js";
+import commentaryRoutes from "./routes/commentary.js";
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -31,6 +32,7 @@ app.use("/api", watchlistRoutes);
 app.use("/api", macroRoutes);
 app.use("/api", statusRoutes);
 app.use("/api", volatilityRoutes);
+app.use("/api", commentaryRoutes);
 
 app.use((err, req, res, next) => {
   console.error(err);

@@ -6,6 +6,10 @@ const TTL_MS = 6 * 60 * 60 * 1000; // 6시간 캐시 (FRED 데이터는 일/주/
 
 export class FredError extends Error {}
 
+const RETRIES = 3;
+const RETRY_DELAY_MS = 800;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
 /**
  * FRED 시리즈의 관측치를 가져옵니다.
  * @param {string} seriesId
@@ -26,12 +30,24 @@ export async function fetchSeries(seriesId, { limit = 260 } = {}) {
     url.searchParams.set("sort_order", "desc");
     url.searchParams.set("limit", String(limit));
 
+    // FRED는 가끔 잠깐 500/502/503 오류를 냅니다. 그런 일시 오류는 잠시 쉬었다가 최대 3번까지 다시 시도합니다.
     let res;
-    try {
-      res = await fetch(url, { timeout: 15000 });
-    } catch (err) {
-      // node-fetch 오류 메시지에는 요청 주소(=API 키 포함)가 들어 있어 화면에 노출되지 않게 바꿉니다.
-      throw new FredError(`FRED 접속 실패 (${seriesId}): ${err.code || err.type || "network_error"}`);
+    for (let attempt = 1; ; attempt++) {
+      try {
+        res = await fetch(url, { timeout: 15000 });
+      } catch (err) {
+        if (attempt < RETRIES) {
+          await sleep(RETRY_DELAY_MS * attempt);
+          continue;
+        }
+        // node-fetch 오류 메시지에는 요청 주소(=API 키 포함)가 들어 있어 화면에 노출되지 않게 바꿉니다.
+        throw new FredError(`FRED 접속 실패 (${seriesId}): ${err.code || err.type || "network_error"}`);
+      }
+      if (res.status >= 500 && attempt < RETRIES) {
+        await sleep(RETRY_DELAY_MS * attempt);
+        continue;
+      }
+      break;
     }
     if (!res.ok) {
       throw new FredError(`FRED API 오류 (${seriesId}): HTTP ${res.status}`);

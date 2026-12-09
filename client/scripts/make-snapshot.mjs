@@ -12,6 +12,8 @@ const RANGES = ["1mo", "6mo", "1y", "5y"];
 
 const list = [
   "/api/status",
+  "/api/commentary",
+  "/api/action-plan",
   "/api/macro",
   "/api/stocks/top-volume/kr",
   "/api/stocks/top-volume/us",
