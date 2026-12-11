@@ -6,6 +6,7 @@ import VolatilityTab from "./pages/VolatilityTab.jsx";
 import InsightsTab from "./pages/InsightsTab.jsx";
 import PointsTab from "./pages/PointsTab.jsx";
 import TokenNewsTab from "./pages/TokenNewsTab.jsx";
+import ApplyhomeTab from "./pages/ApplyhomeTab.jsx";
 import LiquidityTab from "./pages/LiquidityTab.jsx";
 import StatusTab from "./pages/StatusTab.jsx";
 import GlossaryTab from "./pages/GlossaryTab.jsx";
@@ -24,6 +25,7 @@ const TABS = [
   { id: "us-volume", label: "미국 거래량", Component: UsVolumeTab },
   { id: "volatility", label: "변동성", Component: VolatilityTab },
   { id: "token-news", label: "자산토큰화 뉴스", Component: TokenNewsTab },
+  { id: "applyhome", label: "청약", Component: ApplyhomeTab },
   { id: "liquidity", label: "유동성", Component: LiquidityTab },
   { id: "status", label: "연결 상태", Component: StatusTab },
   { id: "glossary", label: "용어 사전", Component: GlossaryTab },
@@ -57,7 +59,7 @@ export default function App() {
       <header className="app-header">
         <h1>투자 대시보드</h1>
         <AsOfBadge />
-        <span className="subtitle">시사점 · 관심 종목 · 경제지표 · 거래량 · 변동성 · 유동성 — ⓘ를 누르면 용어 설명이 나옵니다</span>
+        <span className="subtitle">시사점 · 관심 종목 · 경제지표 · 거래량 · 변동성 · 청약 · 유동성 — ⓘ를 누르면 용어 설명이 나옵니다</span>
       </header>
 
       {IS_SNAPSHOT && <SnapshotBanner />}

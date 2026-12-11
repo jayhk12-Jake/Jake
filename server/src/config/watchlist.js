@@ -2,7 +2,7 @@
 // 서버에는 ?symbols=AAPL,MSFT 형태로 전달됩니다. 아래 목록은 처음 열었을 때의 기본값입니다.
 // 서버 환경변수 WATCHLIST=AAPL,MSFT,... 로 기본값을 바꿀 수도 있습니다.
 export const DEFAULT_WATCHLIST = (
-  process.env.WATCHLIST || "SPY,QQQ,SCHD,AAPL,MSFT,NVDA,GOOGL,AMZN"
+  process.env.WATCHLIST || "SPY,QQQ,SCHD,AAPL,MSFT,NVDA,GOOGL,AMZN,000660.KS,SPCX,GLD,USDE,005930.KS,OKLO"
 )
   .split(",")
   .map((s) => s.trim().toUpperCase())

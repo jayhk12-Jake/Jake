@@ -2,8 +2,11 @@ import { Router } from "express";
 import { fetchChart, summarizeQuote, CHART_RANGES } from "../services/yahoo.js";
 import { fetchRecentFilings } from "../services/sec.js";
 import { parseSymbols, normalizeSymbol, DEFAULT_WATCHLIST } from "../config/watchlist.js";
+import { KOREAN_NAMES } from "../config/names.js";
 
 const router = Router();
+
+const withKoreanName = (row) => ({ ...row, name: KOREAN_NAMES[row.symbol] || row.name });
 
 // 관심 종목 시세 요약. ?symbols=AAPL,MSFT (없으면 기본 목록)
 // 종목 하나가 실패해도 나머지는 보여주도록 종목별로 ok/error를 돌려줍니다.
@@ -13,7 +16,7 @@ router.get("/watchlist", async (req, res) => {
 
   const rows = results.map((r, i) =>
     r.status === "fulfilled"
-      ? { ok: true, ...summarizeQuote(symbols[i], r.value) }
+      ? withKoreanName({ ok: true, ...summarizeQuote(symbols[i], r.value) })
       : { ok: false, symbol: symbols[i], error: r.reason?.message }
   );
 
@@ -39,7 +42,7 @@ router.get("/stock/:symbol/history", async (req, res) => {
     res.json({
       symbol,
       range,
-      name: meta.longName || meta.shortName || symbol,
+      name: KOREAN_NAMES[symbol] || meta.longName || meta.shortName || symbol,
       currency: meta.currency || null,
       series,
     });

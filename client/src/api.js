@@ -45,9 +45,20 @@ async function get(path) {
 
 const enc = encodeURIComponent;
 
-export const DEFAULT_WATCHLIST = ["SPY", "QQQ", "SCHD", "AAPL", "MSFT", "NVDA", "GOOGL", "AMZN"];
+export const DEFAULT_WATCHLIST = [
+  "SPY", "QQQ", "SCHD", "AAPL", "MSFT", "NVDA", "GOOGL", "AMZN",
+  "000660.KS", // SK하이닉스
+  "SPCX", // 스페이스X
+  "GLD", // SPDR 골드 쉐어즈 ETF
+  "USDE", // 스테이블코인X
+  "005930.KS", // 삼성전자
+  "OKLO", // 오클로
+];
 // 변동성 탭 기본 종목 (server/src/routes/volatility.js의 VOLATILITY_DEFAULTS와 같게)
-export const VOLATILITY_DEFAULTS = ["^KS11", "^KQ11", "005930.KS", "000660.KS", "^GSPC", "^IXIC", "SPY", "QQQ", "AAPL", "NVDA"];
+export const VOLATILITY_DEFAULTS = [
+  "^KS11", "^KQ11", "005930.KS", "000660.KS", "^GSPC", "^IXIC", "SPY", "QQQ", "AAPL", "NVDA",
+  "SPCX", "GLD", "USDE", "OKLO",
+];
 
 export const paths = {
   watchlist: (symbols) => `/api/watchlist?symbols=${enc(symbols.join(","))}`,
@@ -100,6 +111,9 @@ export const api = {
   // 자산토큰화 뉴스 탭
   tokenNews: () => get("/api/news/tokenization"),
   tokenDigest: () => get("/api/token-digest"),
+  // 청약 탭
+  applyhome: () => get("/api/applyhome"),
+  applyhomeDetail: (kind, houseManageNo, pblancNo) => get(`/api/applyhome/${enc(kind)}/${enc(houseManageNo)}/${enc(pblancNo)}`),
   // 투자 포인트 탭: Claude가 쓴 오늘의 액션(없으면 숨김)
   actionPlan: () => get("/api/action-plan"),
   // 연결 상태 탭
