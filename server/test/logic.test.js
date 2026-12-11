@@ -213,3 +213,18 @@ test("buildActionPlan: 배분 합계가 투자금과 같고, 시장 판단에 �
   // 코스피 변동성이 크면 1차 비중을 줄임
   assert.equal(cautious.allocation.find((a) => a.key === "kr").steps[0].share, 25);
 });
+
+test("자산토큰화 뉴스: 제목 분류와 중복 제거", async () => {
+  const { classifyTitle, pickTokenizationNews } = await import("../src/services/news.js");
+  assert.equal(classifyTitle("Nasdaq to Launch Venue for Tokenized Equities"), "tokenization");
+  assert.equal(classifyTitle("ICE to Accept USDC Stablecoin As Collateral"), "stablecoin");
+  assert.equal(classifyTitle("Palantir Unifies Blockchain Records"), "infra");
+  assert.equal(classifyTitle("Apple reports record iPhone sales"), null);
+  const n = (uuid, title, t) => ({ uuid, title, providerPublishTime: t, publisher: "X", link: "https://x" });
+  const items = pickTokenizationNews([
+    { symbol: "NDAQ", news: [n("a", "Nasdaq tokenized stocks", 200), n("b", "Earnings beat", 300)] },
+    { symbol: "BK", news: [n("a", "Nasdaq tokenized stocks", 200), n("c", "BNY digital asset push", 100)] },
+  ]);
+  assert.deepEqual(items.map((i) => i.id), ["a", "c"]);
+  assert.deepEqual(items[0].relatedSymbols, ["NDAQ", "BK"]);
+});

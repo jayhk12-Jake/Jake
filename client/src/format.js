@@ -72,3 +72,22 @@ export function formatKst(iso) {
   if (!iso) return "—";
   return new Date(iso).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" });
 }
+
+// "12월 11일 (목) KST 11:30" 형식. 대시보드 맨 위 기준 시각 표시에 씁니다.
+export function formatKstLabel(iso) {
+  if (!iso) return "—";
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("ko-KR", {
+      timeZone: "Asia/Seoul",
+      month: "numeric",
+      day: "numeric",
+      weekday: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    })
+      .formatToParts(new Date(iso))
+      .map((p) => [p.type, p.value])
+  );
+  return `${parts.month}월 ${parts.day}일 (${parts.weekday}) KST ${parts.hour}:${parts.minute}`;
+}

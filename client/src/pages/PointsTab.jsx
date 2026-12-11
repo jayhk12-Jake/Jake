@@ -5,7 +5,7 @@ import { buildActionPlan } from "../actionPlan.js";
 import Section from "../components/Section.jsx";
 import AsyncBoundary from "../components/AsyncBoundary.jsx";
 import Term from "../components/Term.jsx";
-import { formatKst } from "../format.js";
+import { formatKstLabel as formatKst } from "../format.js";
 
 const STORAGE_KEY = "dashboard.investAmount";
 const DEFAULT_AMOUNT = 100_000_000; // 1억 원

@@ -580,3 +580,22 @@ tr.selected td { background: color-mix(in srgb, var(--accent) 10%, transparent);
 .stage-num { flex: none; font-weight: 700; color: var(--text-muted); min-width: 44px; }
 .stage-active { border-left: 4px solid var(--accent); }
 .stage-active .stage-num { color: var(--accent); }
+
+/* 맨 위 기준 시각 */
+.as-of-badge {
+  font-size: 14px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface-1));
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+.as-of-badge strong { color: var(--accent); }
+
+/* 자산토큰화 뉴스 */
+.news-list { list-style: none; margin: 0; padding: 0 8px; }
+.news-item { padding: 12px 0; border-bottom: 1px solid var(--border); }
+.news-item:last-child { border-bottom: none; }
+.news-meta { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 4px; }
+.news-title { display: block; font-weight: 600; font-size: 15px; line-height: 1.45; color: var(--text-primary); text-decoration: none; }
+.news-title:hover { color: var(--accent); text-decoration: underline; }

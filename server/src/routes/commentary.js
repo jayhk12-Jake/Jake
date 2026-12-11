@@ -8,8 +8,11 @@ const router = Router();
 //    { writtenAt, author, headline, sections: [{ title, body }] }
 //  /api/action-plan → 투자 포인트 탭의 오늘의 액션 (server/data/action-plan.json, ACTION_PLAN_FILE로 변경 가능)
 //    { writtenAt, author, headline, actions: [{ when, text, why }], watch: [문장], notes }
+//  /api/token-digest → 자산토큰화 뉴스 탭의 한국어 요약 (server/data/token-digest.json)
+//    { writtenAt, author, headline, points: [{ title, body }] }
 const FILES = {
   commentary: { env: "COMMENTARY_FILE", file: "commentary.json", valid: (j) => j.headline && Array.isArray(j.sections), name: "해설" },
+  "token-digest": { env: "TOKEN_DIGEST_FILE", file: "token-digest.json", valid: (j) => j.headline && Array.isArray(j.points), name: "토큰화 뉴스 요약" },
   "action-plan": { env: "ACTION_PLAN_FILE", file: "action-plan.json", valid: (j) => j.headline && Array.isArray(j.actions), name: "액션 플랜" },
 };
 
