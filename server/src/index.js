@@ -12,6 +12,7 @@ import macroRoutes from "./routes/macro.js";
 import statusRoutes from "./routes/status.js";
 import volatilityRoutes from "./routes/volatility.js";
 import commentaryRoutes from "./routes/commentary.js";
+import newsRoutes from "./routes/news.js";
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -35,6 +36,7 @@ app.use("/api", macroRoutes);
 app.use("/api", statusRoutes);
 app.use("/api", volatilityRoutes);
 app.use("/api", commentaryRoutes);
+app.use("/api", newsRoutes);
 
 // 화면(client)을 빌드해 두었으면(cd client && npm run build) 서버가 화면도 함께 보여줍니다.
 // → 주소 하나(http://localhost:4000)로 대시보드를 열 수 있습니다.

@@ -5,6 +5,7 @@ import { KrVolumeTab, UsVolumeTab } from "./pages/VolumeTabs.jsx";
 import VolatilityTab from "./pages/VolatilityTab.jsx";
 import InsightsTab from "./pages/InsightsTab.jsx";
 import PointsTab from "./pages/PointsTab.jsx";
+import TokenNewsTab from "./pages/TokenNewsTab.jsx";
 import LiquidityTab from "./pages/LiquidityTab.jsx";
 import StatusTab from "./pages/StatusTab.jsx";
 import GlossaryTab from "./pages/GlossaryTab.jsx";
@@ -22,6 +23,7 @@ const TABS = [
   { id: "kr-volume", label: "국내 거래량", Component: KrVolumeTab },
   { id: "us-volume", label: "미국 거래량", Component: UsVolumeTab },
   { id: "volatility", label: "변동성", Component: VolatilityTab },
+  { id: "token-news", label: "자산토큰화 뉴스", Component: TokenNewsTab },
   { id: "liquidity", label: "유동성", Component: LiquidityTab },
   { id: "status", label: "연결 상태", Component: StatusTab },
   { id: "glossary", label: "용어 사전", Component: GlossaryTab },

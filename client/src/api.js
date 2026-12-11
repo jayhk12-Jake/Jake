@@ -97,6 +97,9 @@ export const api = {
   macro: () => get("/api/macro"),
   // 시사점 탭: 해설 글(없으면 오류 → 화면에서 숨김)
   commentary: () => get("/api/commentary"),
+  // 자산토큰화 뉴스 탭
+  tokenNews: () => get("/api/news/tokenization"),
+  tokenDigest: () => get("/api/token-digest"),
   // 투자 포인트 탭: Claude가 쓴 오늘의 액션(없으면 숨김)
   actionPlan: () => get("/api/action-plan"),
   // 연결 상태 탭
