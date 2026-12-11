@@ -51,12 +51,23 @@ const ALIGN_NOTE = {
   unknown: "",
 };
 
+// 나중에 기본값에 추가한 종목. 이미 목록을 저장해 둔 브라우저에도 한 번만 덧붙입니다
+// (사용자가 지운 뒤에는 다시 넣지 않도록 덧붙인 기록을 따로 저장).
+const ADDED_DEFAULTS = ["SPCX", "GLD", "USDE", "OKLO"];
+const ADDED_KEY = "dashboard.volatility.addedDefaults";
+
 function loadSymbols() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (Array.isArray(saved) && saved.length > 0) return saved;
+    if (Array.isArray(saved) && saved.length > 0) {
+      const applied = JSON.parse(localStorage.getItem(ADDED_KEY)) || [];
+      const toAdd = ADDED_DEFAULTS.filter((s) => !applied.includes(s) && !saved.includes(s));
+      localStorage.setItem(ADDED_KEY, JSON.stringify([...new Set([...applied, ...ADDED_DEFAULTS])]));
+      return [...saved, ...toAdd].slice(0, MAX_SYMBOLS);
+    }
+    localStorage.setItem(ADDED_KEY, JSON.stringify(ADDED_DEFAULTS));
   } catch {
-    // 저장값이 깨졌으면 기본값
+    // 저장값이 깨졌거나 저장소를 쓸 수 없으면 기본값
   }
   return VOLATILITY_DEFAULTS;
 }

@@ -2,24 +2,16 @@ import { Router } from "express";
 import { fetchChart } from "../services/yahoo.js";
 import { computeVolatility, MA_WINDOWS } from "../services/volatility.js";
 import { normalizeSymbol, MAX_SYMBOLS } from "../config/watchlist.js";
+import { KOREAN_NAMES } from "../config/names.js";
 
 const router = Router();
 
 // 변동성 탭 기본 종목: 한국·미국 대표 지수와 대형주. 화면에서 다른 종목을 추가할 수 있습니다.
-export const VOLATILITY_DEFAULTS = ["^KS11", "^KQ11", "005930.KS", "000660.KS", "^GSPC", "^IXIC", "SPY", "QQQ", "AAPL", "NVDA"];
+export const VOLATILITY_DEFAULTS = [
+  "^KS11", "^KQ11", "005930.KS", "000660.KS", "^GSPC", "^IXIC", "SPY", "QQQ", "AAPL", "NVDA",
+  "SPCX", "GLD", "USDE", "OKLO",
+];
 
-// Yahoo가 영어로 주는 이름 대신 보여줄 한국어 이름
-const KOREAN_NAMES = {
-  "^KS11": "코스피 지수",
-  "^KQ11": "코스닥 지수",
-  "^GSPC": "S&P 500 지수",
-  "^IXIC": "나스닥 종합지수",
-  "^DJI": "다우존스 지수",
-  "005930.KS": "삼성전자",
-  "000660.KS": "SK하이닉스",
-  SPY: "SPDR S&P 500 ETF",
-  QQQ: "인베스코 QQQ (나스닥100 ETF)",
-};
 
 // 270일선 + 최근 1년을 보려면 500거래일 이상이 필요해 5년치 일봉을 받습니다.
 async function load(symbol) {

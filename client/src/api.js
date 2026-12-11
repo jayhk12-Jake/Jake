@@ -55,7 +55,10 @@ export const DEFAULT_WATCHLIST = [
   "OKLO", // 오클로
 ];
 // 변동성 탭 기본 종목 (server/src/routes/volatility.js의 VOLATILITY_DEFAULTS와 같게)
-export const VOLATILITY_DEFAULTS = ["^KS11", "^KQ11", "005930.KS", "000660.KS", "^GSPC", "^IXIC", "SPY", "QQQ", "AAPL", "NVDA"];
+export const VOLATILITY_DEFAULTS = [
+  "^KS11", "^KQ11", "005930.KS", "000660.KS", "^GSPC", "^IXIC", "SPY", "QQQ", "AAPL", "NVDA",
+  "SPCX", "GLD", "USDE", "OKLO",
+];
 
 export const paths = {
   watchlist: (symbols) => `/api/watchlist?symbols=${enc(symbols.join(","))}`,
