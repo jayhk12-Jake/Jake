@@ -9,6 +9,7 @@ import LiquidityTab from "./pages/LiquidityTab.jsx";
 import StatusTab from "./pages/StatusTab.jsx";
 import GlossaryTab from "./pages/GlossaryTab.jsx";
 import SnapshotBanner from "./components/SnapshotBanner.jsx";
+import AsOfBadge from "./components/AsOfBadge.jsx";
 import { IS_SNAPSHOT } from "./api.js";
 
 // 탭 목록. 주소 끝의 #watchlist 같은 표시로 어느 탭인지 기억하므로,
@@ -53,6 +54,7 @@ export default function App() {
     <div className="app">
       <header className="app-header">
         <h1>투자 대시보드</h1>
+        <AsOfBadge />
         <span className="subtitle">시사점 · 관심 종목 · 경제지표 · 거래량 · 변동성 · 유동성 — ⓘ를 누르면 용어 설명이 나옵니다</span>
       </header>
 

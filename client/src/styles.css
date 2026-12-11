@@ -580,3 +580,14 @@ tr.selected td { background: color-mix(in srgb, var(--accent) 10%, transparent);
 .stage-num { flex: none; font-weight: 700; color: var(--text-muted); min-width: 44px; }
 .stage-active { border-left: 4px solid var(--accent); }
 .stage-active .stage-num { color: var(--accent); }
+
+/* 맨 위 기준 시각 */
+.as-of-badge {
+  font-size: 14px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface-1));
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+.as-of-badge strong { color: var(--accent); }

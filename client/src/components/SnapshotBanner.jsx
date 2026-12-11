@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { loadSnapshot } from "../api.js";
-import { formatKst } from "../format.js";
+import { formatKstLabel as formatKst } from "../format.js";
 
 // 미리보기에서 빠질 수 있는 데이터와 그 이름. 저장된 응답이 오류면 안내에 넣습니다.
 const CHECKS = [

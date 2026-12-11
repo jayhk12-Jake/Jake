@@ -1,6 +1,8 @@
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import liquidityRoutes from "./routes/liquidity.js";
 import m2Routes from "./routes/m2.js";
 import dxyRoutes from "./routes/dxy.js";
@@ -34,11 +36,20 @@ app.use("/api", statusRoutes);
 app.use("/api", volatilityRoutes);
 app.use("/api", commentaryRoutes);
 
+// 화면(client)을 빌드해 두었으면(cd client && npm run build) 서버가 화면도 함께 보여줍니다.
+// → 주소 하나(http://localhost:4000)로 대시보드를 열 수 있습니다.
+const CLIENT_DIST = fileURLToPath(new URL("../../client/dist/", import.meta.url));
+if (existsSync(CLIENT_DIST)) {
+  app.use(express.static(CLIENT_DIST));
+}
+
 app.use((err, req, res, next) => {
   console.error(err);
   res.status(500).json({ error: "internal_error" });
 });
 
 app.listen(PORT, () => {
-  console.log(`Liquidity dashboard API listening on http://localhost:${PORT}`);
+  console.log(`투자 대시보드 서버 실행 중: http://localhost:${PORT}`);
+  if (existsSync(CLIENT_DIST)) console.log(`브라우저에서 http://localhost:${PORT} 을 여세요.`);
+  else console.log("화면을 함께 보려면 client 폴더에서 npm run build 를 먼저 실행하세요.");
 });

@@ -2,7 +2,7 @@ import { useApiData } from "../useApiData.js";
 import { loadMarketData as loadAll } from "../marketData.js";
 import Section from "../components/Section.jsx";
 import AsyncBoundary from "../components/AsyncBoundary.jsx";
-import { formatKst } from "../format.js";
+import { formatKstLabel as formatKst } from "../format.js";
 
 const TONE_LABEL = { positive: "우호적", neutral: "중립", caution: "주의", negative: "부담" };
 
