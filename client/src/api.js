@@ -45,7 +45,15 @@ async function get(path) {
 
 const enc = encodeURIComponent;
 
-export const DEFAULT_WATCHLIST = ["SPY", "QQQ", "SCHD", "AAPL", "MSFT", "NVDA", "GOOGL", "AMZN"];
+export const DEFAULT_WATCHLIST = [
+  "SPY", "QQQ", "SCHD", "AAPL", "MSFT", "NVDA", "GOOGL", "AMZN",
+  "000660.KS", // SK하이닉스
+  "SPCX", // 스페이스X
+  "GLD", // SPDR 골드 쉐어즈 ETF
+  "USDE", // 스테이블코인X
+  "005930.KS", // 삼성전자
+  "OKLO", // 오클로
+];
 // 변동성 탭 기본 종목 (server/src/routes/volatility.js의 VOLATILITY_DEFAULTS와 같게)
 export const VOLATILITY_DEFAULTS = ["^KS11", "^KQ11", "005930.KS", "000660.KS", "^GSPC", "^IXIC", "SPY", "QQQ", "AAPL", "NVDA"];
 
