@@ -41,10 +41,12 @@ function usTranches(volatility, vix) {
   const ma90 = spx?.ma?.[90]?.value;
   const price = spx?.price;
   const highVol = (spx?.volatility?.[90] ?? 0) >= 25;
-  const first = highVol ? 30 : 40;
+  const above270 = price != null && ma270 != null && price >= ma270;
+  const below270 = price != null && ma270 != null && price < ma270;
+  // 장기 추세선(270일선) 아래이거나 변동성이 크면 1차를 줄이고, 줄인 만큼 3차(더 싸지면 담기)로 넘깁니다.
+  const first = below270 ? 25 : highVol ? 30 : 40;
   const second = 30;
   const third = 100 - first - second;
-  const above270 = price != null && ma270 != null && price >= ma270;
   const above90 = price != null && ma90 != null && price >= ma90;
   const dip = price != null ? price * 0.9 : null;
   return [
@@ -53,7 +55,11 @@ function usTranches(volatility, vix) {
       share: first,
       condition: "지금 바로 (시장 시점을 맞히려 하지 않고 일부를 먼저 투자)",
       status: "now",
-      note: highVol ? "변동성이 평소보다 커서 1차 비중을 30%로 낮췄습니다." : null,
+      note: below270
+        ? "S&P 500이 장기 추세선(270일선) 아래로 내려가 1차 비중을 25%로 줄였습니다."
+        : highVol
+        ? "변동성이 평소보다 커서 1차 비중을 30%로 낮췄습니다."
+        : null,
     },
     {
       step: "2차",
