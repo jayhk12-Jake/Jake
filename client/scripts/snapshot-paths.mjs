@@ -2,9 +2,15 @@
 // (화면이 이 주소를 열쇠로 snapshot.json에서 응답을 찾습니다).
 const enc = encodeURIComponent;
 
-export const DEFAULT_WATCHLIST = ["SPY", "QQQ", "SCHD", "AAPL", "MSFT", "NVDA", "GOOGL", "AMZN"];
+export const DEFAULT_WATCHLIST = [
+  "SPY", "QQQ", "SCHD", "AAPL", "MSFT", "NVDA", "GOOGL", "AMZN",
+  "000660.KS", "SPCX", "GLD", "USDE", "005930.KS", "OKLO",
+];
 
-export const VOLATILITY_DEFAULTS = ["^KS11", "^KQ11", "005930.KS", "000660.KS", "^GSPC", "^IXIC", "SPY", "QQQ", "AAPL", "NVDA"];
+export const VOLATILITY_DEFAULTS = [
+  "^KS11", "^KQ11", "005930.KS", "000660.KS", "^GSPC", "^IXIC", "SPY", "QQQ", "AAPL", "NVDA",
+  "SPCX", "GLD", "USDE", "OKLO",
+];
 
 export const paths = {
   watchlist: (symbols) => `/api/watchlist?symbols=${enc(symbols.join(","))}`,

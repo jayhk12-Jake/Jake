@@ -228,3 +228,66 @@ test("자산토큰화 뉴스: 제목 분류와 중복 제거", async () => {
   assert.deepEqual(items.map((i) => i.id), ["a", "c"]);
   assert.deepEqual(items[0].relatedSymbols, ["NDAQ", "BK"]);
 });
+
+// ── 청약홈 ─────────────────────────────────────────────
+import { normalizeNotice, statusOf, regionOf, toDate, sortNotices, normalizeModel, KINDS } from "../src/services/applyhome.js";
+
+test("청약홈: 날짜 형식과 지역 이름을 정리한다", () => {
+  assert.equal(toDate("20261215"), "2026-12-15");
+  assert.equal(toDate("2026-12-15"), "2026-12-15");
+  assert.equal(toDate(""), null);
+  assert.equal(regionOf("서울", "서울특별시 강남구"), "서울");
+  assert.equal(regionOf(null, "경상남도 창원시 의창구"), "경남");
+  assert.equal(regionOf(undefined, "충청북도 청주시"), "충북");
+});
+
+test("청약홈: 일정으로 접수 예정·중·마감·발표 상태를 정한다", () => {
+  const s = { receiptStart: "2026-12-10", receiptEnd: "2026-12-12", winnerDate: "2026-12-18" };
+  assert.equal(statusOf(s, "2026-12-09"), "upcoming");
+  assert.equal(statusOf(s, "2026-12-10"), "open");
+  assert.equal(statusOf(s, "2026-12-12"), "open");
+  assert.equal(statusOf(s, "2026-12-15"), "closed");
+  assert.equal(statusOf(s, "2026-12-18"), "announced");
+  assert.equal(statusOf({}, "2026-12-18"), "unknown");
+});
+
+test("청약홈: APT 공고는 특별공급 시작일부터 접수로 보고, 다른 종류는 SUBSCRPT 필드를 쓴다", () => {
+  const apt = normalizeNotice(
+    {
+      HOUSE_MANAGE_NO: 2026000123, PBLANC_NO: 2026000123, HOUSE_NM: "테스트 자이", HSSPLY_ADRES: "경기도 성남시 분당구",
+      SUBSCRPT_AREA_CODE_NM: "경기", TOT_SUPLY_HSHLDCO: "812", RCRIT_PBLANC_DE: "2026-12-04",
+      SPSPLY_RCEPT_BGNDE: "2026-12-14", SPSPLY_RCEPT_ENDDE: "2026-12-14", RCEPT_BGNDE: "2026-12-15", RCEPT_ENDDE: "2026-12-16",
+      PRZWNER_PRESNATN_DE: "2026-12-22", MVN_PREARNGE_YM: "202905", PARCPRC_ULS_AT: "Y", SPECLT_RDN_EARTH_AT: "N",
+    },
+    KINDS[0],
+    "2026-12-11"
+  );
+  assert.equal(apt.status, "upcoming");
+  assert.equal(apt.schedule.receiptStart, "2026-12-14");
+  assert.equal(apt.schedule.receiptEnd, "2026-12-16");
+  assert.equal(apt.schedule.moveIn, "2029-05");
+  assert.equal(apt.households, 812);
+  assert.equal(apt.flags.priceCap, true);
+  assert.equal(apt.flags.speculation, false);
+
+  const urbty = normalizeNotice(
+    { HOUSE_MANAGE_NO: 1, PBLANC_NO: 1, HOUSE_NM: "오피스텔", HSSPLY_ADRES: "서울특별시 마포구", SUBSCRPT_RCEPT_BGNDE: "2026-12-10", SUBSCRPT_RCEPT_ENDDE: "2026-12-12" },
+    KINDS.find((k) => k.id === "urbty"),
+    "2026-12-11"
+  );
+  assert.equal(urbty.status, "open");
+  assert.equal(urbty.region, "서울");
+});
+
+test("청약홈: 접수 중 → 예정(가까운 날 먼저) → 마감 순서로 정렬한다", () => {
+  const mk = (id, status, receiptStart, noticeDate) => ({ id, status, schedule: { receiptStart, noticeDate } });
+  const sorted = sortNotices([mk("a", "closed", "2026-12-01", "2026-11-20"), mk("b", "upcoming", "2026-12-20"), mk("c", "upcoming", "2026-12-13"), mk("d", "open", "2026-12-10", "2026-12-01")]);
+  assert.deepEqual(sorted.map((x) => x.id), ["d", "c", "b", "a"]);
+});
+
+test("청약홈: 주택형 정보에서 분양가(만원)와 세대수를 읽는다", () => {
+  const m = normalizeModel({ MODEL_NO: "01", HOUSE_TY: "084.9800A", SUPLY_AR: "112.45", SUPLY_HSHLDCO: "120", SPSPLY_HSHLDCO: "60", LTTOT_TOP_AMOUNT: "85000" });
+  assert.equal(m.type, "084.9800A");
+  assert.equal(m.priceManwon, 85000);
+  assert.equal(m.special, 60);
+});

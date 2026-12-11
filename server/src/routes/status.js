@@ -3,6 +3,7 @@ import { pingFred } from "../services/fred.js";
 import { pingSec } from "../services/sec.js";
 import { pingYahooChart, pingYahooScreener } from "../services/yahoo.js";
 import { pingDataGoKr } from "../services/krx.js";
+import { pingApplyhome } from "../services/applyhome.js";
 import { withCache } from "../services/cache.js";
 
 const router = Router();
@@ -52,6 +53,15 @@ const SOURCES = [
     envVar: "DATA_GO_KR_API_KEY",
     howToGet: "https://www.data.go.kr/data/15094808/openapi.do 에서 활용신청(무료)",
     ping: pingDataGoKr,
+  },
+  {
+    id: "applyhome",
+    name: "청약홈 분양정보 (한국부동산원, 공공데이터포털)",
+    usedFor: "청약 탭",
+    official: true,
+    envVar: "DATA_GO_KR_API_KEY",
+    howToGet: "공공데이터포털에서 '청약홈 분양정보 조회 서비스' 활용신청(무료). 키는 국내 거래량과 같은 것을 씁니다",
+    ping: pingApplyhome,
   },
 ];
 

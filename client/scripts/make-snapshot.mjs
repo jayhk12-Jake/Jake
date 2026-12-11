@@ -15,6 +15,7 @@ const list = [
   "/api/commentary",
   "/api/action-plan",
   "/api/news/tokenization",
+  "/api/applyhome",
   "/api/token-digest",
   "/api/macro",
   "/api/stocks/top-volume/kr",
