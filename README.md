@@ -31,6 +31,7 @@ https://nodejs.org 에서 **LTS** 버전을 받아 설치합니다. 터미널에
 | 키 | 쓰이는 곳 | 받는 곳 | 비용 |
 |---|---|---|---|
 | `FRED_API_KEY` | 경제지표·유동성 탭 | https://fred.stlouisfed.org/docs/api/api_key.html | 무료 |
+| `APPLYHOME_API_KEY` | 청약 탭 (선택) | 청약홈 분양정보 조회 서비스 인증키. 비워 두면 `DATA_GO_KR_API_KEY`를 씁니다 | 무료 |
 | `SEC_USER_AGENT` | 공시, 미국 업종 분류 | 발급 없음. `MyDashboard 본인이메일` 형식으로 직접 입력 (SEC 규칙) | 무료 |
 | `DATA_GO_KR_API_KEY` | 국내 거래량 순위, 청약 탭 | https://www.data.go.kr/data/15094808/openapi.do 에서 "활용신청". 청약 탭은 같은 키로 "청약홈 분양정보 조회 서비스"(경쟁률은 "청약홈 청약 신청·당첨자 정보 조회 서비스")도 활용신청 | 무료 |
 

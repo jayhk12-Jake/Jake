@@ -59,8 +59,9 @@ const SOURCES = [
     name: "청약홈 분양정보 (한국부동산원, 공공데이터포털)",
     usedFor: "청약 탭",
     official: true,
-    envVar: "DATA_GO_KR_API_KEY",
-    howToGet: "공공데이터포털에서 '청약홈 분양정보 조회 서비스' 활용신청(무료). 키는 국내 거래량과 같은 것을 씁니다",
+    envVar: "APPLYHOME_API_KEY",
+    envFallback: "DATA_GO_KR_API_KEY",
+    howToGet: "공공데이터포털에서 '청약홈 분양정보 조회 서비스' 활용신청(무료). 받은 키를 APPLYHOME_API_KEY에 넣으세요(없으면 DATA_GO_KR_API_KEY를 씁니다)",
     ping: pingApplyhome,
   },
 ];
@@ -74,7 +75,7 @@ async function check(source) {
     envVar: source.envVar,
     howToGet: source.howToGet || null,
   };
-  if (source.envVar && !process.env[source.envVar]) {
+  if (source.envVar && !process.env[source.envVar] && !(source.envFallback && process.env[source.envFallback])) {
     return { ...base, status: "not_configured", detail: `${source.envVar} 설정이 필요합니다`, ms: null };
   }
   const started = Date.now();

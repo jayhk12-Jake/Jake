@@ -28,11 +28,12 @@ export const KINDS = [
 export class ApplyhomeError extends Error {}
 
 
+// 청약 전용 키(APPLYHOME_API_KEY)가 있으면 그것을, 없으면 공공데이터포털 공통 키를 씁니다.
 function serviceKey() {
-  const key = process.env.DATA_GO_KR_API_KEY;
+  const key = process.env.APPLYHOME_API_KEY || process.env.DATA_GO_KR_API_KEY;
   if (!key) {
     throw new ApplyhomeError(
-      "DATA_GO_KR_API_KEY가 설정되지 않았습니다. 공공데이터포털 키를 server/.env에 넣고 '청약홈 분양정보 조회 서비스'를 활용신청하세요."
+      "청약 인증키가 없습니다. server/.env에 APPLYHOME_API_KEY(또는 DATA_GO_KR_API_KEY)를 넣고 '청약홈 분양정보 조회 서비스'를 활용신청하세요."
     );
   }
   // Encoding/Decoding 키 어느 쪽이든 되도록 한 번 풀어서 씁니다(주소에 넣을 때 다시 인코딩됨).
