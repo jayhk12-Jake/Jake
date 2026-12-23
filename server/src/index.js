@@ -40,6 +40,9 @@ app.use("/api", commentaryRoutes);
 app.use("/api", newsRoutes);
 app.use("/api", applyhomeRoutes);
 
+// 내 돈 관리 대시보드(money/): http://localhost:4000/money/ — 입력한 금액은 서버로 보내지 않습니다.
+app.use("/money", express.static(fileURLToPath(new URL("../../money/", import.meta.url))));
+
 // 화면(client)을 빌드해 두었으면(cd client && npm run build) 서버가 화면도 함께 보여줍니다.
 // → 주소 하나(http://localhost:4000)로 대시보드를 열 수 있습니다.
 const CLIENT_DIST = fileURLToPath(new URL("../../client/dist/", import.meta.url));
@@ -54,6 +57,7 @@ app.use((err, req, res, next) => {
 
 app.listen(PORT, () => {
   console.log(`투자 대시보드 서버 실행 중: http://localhost:${PORT}`);
+  console.log(`내 돈 관리 대시보드: http://localhost:${PORT}/money/`);
   if (existsSync(CLIENT_DIST)) console.log(`브라우저에서 http://localhost:${PORT} 을 여세요.`);
   else console.log("화면을 함께 보려면 client 폴더에서 npm run build 를 먼저 실행하세요.");
 });
