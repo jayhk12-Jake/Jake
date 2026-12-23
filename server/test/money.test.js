@@ -66,3 +66,13 @@ test("내 돈: 그 달의 수입·지출만 모아 저축률을 낸다", () => {
   assert.equal(s.rate, 75);
   assert.equal(C.monthSummary([], "2026-12").rate, null);
 });
+
+test("내 돈: 고정비는 범위 합계와 가운데 값, 분류별 합계를 낸다", () => {
+  const s = C.fixedSummary([
+    { cat: "주거", low: 300, high: 500 },
+    { cat: "교육", low: 100, high: 100 },
+    { cat: "교육", low: 50, high: 50 },
+  ]);
+  assert.deepEqual(s, { low: 450, high: 650, mid: 550, year: 6600, byCat: { 주거: 400, 교육: 150 } });
+  assert.equal(C.fixedSummary([]).mid, 0);
+});

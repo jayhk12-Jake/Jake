@@ -94,5 +94,14 @@
     return { list, income, spent, byCat, saved: income - spent, rate: income > 0 ? ((income - spent) / income) * 100 : null };
   }
 
-  globalThis.MoneyCalc = { CLASSES, INVEST, valueOf, costOf, totals, allocation, project, monthsToGoal, monthlyNeeded, monthSummary };
+  // 고정비 합계. 계절마다 달라지는 항목은 low~high로 받고, 계산에는 가운데 값을 씁니다.
+  const midOf = (f) => (f.low + f.high) / 2;
+  function fixedSummary(list) {
+    const byCat = {};
+    for (const f of list) byCat[f.cat] = (byCat[f.cat] || 0) + midOf(f);
+    const mid = sum(list, midOf);
+    return { low: sum(list, (f) => f.low), high: sum(list, (f) => f.high), mid, year: mid * 12, byCat };
+  }
+
+  globalThis.MoneyCalc = { midOf, fixedSummary, CLASSES, INVEST, valueOf, costOf, totals, allocation, project, monthsToGoal, monthlyNeeded, monthSummary };
 }

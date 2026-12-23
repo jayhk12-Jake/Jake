@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>내 돈 관리</title>
-<meta name="claude:search" content="개인 재테크 대시보드. 보유 자산과 대출을 입력해 순자산과 수익률을 보고, 목표 금액 도달 시점, 목표 비중에 맞춘 적립금 배분, 월별 수입·지출과 저축률을 계산한다. 진한 초록 첫 화면에 자산 성장 그래프가 있다. 자산관리, 가계부, 포트폴리오, 리밸런싱, personal finance dashboard, net worth tracker.">
+<meta name="claude:search" content="개인 재테크 대시보드. 보유 자산과 대출을 입력해 순자산과 수익률을 보고, 목표 금액 도달 시점, 목표 비중에 맞춘 적립금 배분, 매달 나가는 고정비, 월별 수입·지출과 저축률을 계산한다. 진한 초록 첫 화면에 자산 성장 그래프가 있다. 자산관리, 가계부, 포트폴리오, 리밸런싱, personal finance dashboard, net worth tracker.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0b1412);--ink:light-dark(#10211d,#eaf3ef);--mute:light-dark(#55655f,#a3b5ae);--line:light-dark(#d9e1dd,#263631);--soft:light-dark(#eef4e4,#13211d);--key:light-dark(#00463c,#b9dc8a);--onkey:light-dark(#fff,#0b1412);--up:light-dark(#c8322b,#ff8a80);--down:light-dark(#1f5fbf,#82b1ff);--deep:#00463c;--lime:#e6f5c8;--coral:#ff6f59}
@@ -49,13 +49,13 @@ table{width:100%;border-collapse:collapse}th{font-size:14px;font-weight:500;colo
 /* 가계부 */
 .two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,5vw,72px)}
 .cat{display:grid;grid-template-columns:5em minmax(0,1fr) 7em;gap:12px;align-items:center;padding:7px 0}.cat .track{height:14px}.cat span:last-child{text-align:right}
-.big{font-size:40px;font-weight:700;line-height:1.1}.ent{display:grid;grid-template-columns:1.2fr 1fr 1.2fr 1.4fr auto;gap:10px;align-items:end;margin-bottom:12px}
+.big{font-size:40px;font-weight:700;line-height:1.1}#fixForm{grid-template-columns:1.6fr 1fr 1fr 1fr auto}.ent{display:grid;grid-template-columns:1.2fr 1fr 1.2fr 1.4fr auto;gap:10px;align-items:end;margin-bottom:12px}
 .hist{display:flex;align-items:flex-end;gap:2px;height:210px;overflow-x:auto}.hist div{flex:1 0 64px;max-width:120px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:13px}.hist i{background:var(--key);border-radius:4px 4px 0 0;margin-inline:14px;min-height:2px}.hist span{color:var(--mute);padding-top:4px}
 dialog{border:0;border-radius:14px;padding:24px;width:min(520px,calc(100vw - 32px));background:var(--bg);color:var(--ink)}dialog::backdrop{background:#001a16aa}
 .form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}.wide{grid-column:1/-1}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:10px;padding:6px 8px 6px 18px;display:flex;gap:10px;align-items:center;max-width:calc(100vw - 32px);z-index:5}#toast button{border-color:currentColor;min-height:36px}
 .err{color:var(--up);font-size:14px;min-height:1.5em}
-@media(max-width:900px){.plan{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}.al{grid-template-columns:minmax(0,1fr) 6.5em}.al .track{grid-column:1/-1;order:3}.al .val{order:4}.al .buy{order:5}.ent{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.plan{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}.al{grid-template-columns:minmax(0,1fr) 6.5em}.al .track{grid-column:1/-1;order:3}.al .val{order:4}.al .buy{order:5}.ent,#fixForm{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.figs div{padding-bottom:12px}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0 3px 7em;text-align:left}.stack td::before{content:attr(data-l);float:left;width:6.5em;margin-left:-7em;color:var(--mute)}.stack td:first-child{padding-left:0;font-weight:700}.stack td:first-child::before{content:none}.stack td.no{display:none}}
 </style>
 </head>
@@ -96,6 +96,25 @@ dialog{border:0;border-radius:14px;padding:24px;width:min(520px,calc(100vw - 32p
 </section>
 
 <section class="band">
+  <div class="head"><div><h2>매달 나가는 고정비</h2><p class="sub">금액이 달마다 다르면 최소와 최대를 넣으세요. 합계는 그 가운데 값으로 계산합니다.</p></div><button id="fixAdd"></button></div>
+  <div class="two">
+    <div><p class="sub" style="margin:0">한 달 고정비</p><p class="big num" id="fixSum"></p><p class="sub num" id="fixSub" style="margin-bottom:16px"></p><div id="fixCats"></div></div>
+    <div>
+      <form class="ent" id="fixForm">
+        <label>항목<input id="fName" required maxlength="40"></label>
+        <label>분류<select id="fCat"></select></label>
+        <label>월 금액 (원)<input id="fLow" inputmode="numeric" required></label>
+        <label>최대 (선택)<input id="fHigh" inputmode="numeric"></label>
+        <button class="main" id="fSave">추가</button>
+      </form>
+      <p class="err" id="fErr" role="alert"></p>
+      <table class="stack"><thead><tr><th>항목</th><th>월 금액</th><th>관리</th></tr></thead><tbody id="fixed"></tbody></table>
+      <p class="empty" id="noFix" hidden>아직 입력한 고정비가 없어요.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band soft">
   <div class="head"><h2>수입과 지출</h2><div class="row"><button id="prev" aria-label="이전 달">‹</button><b class="num" id="month"></b><button id="next" aria-label="다음 달">›</button></div></div>
   <div class="two">
     <div><p class="sub" style="margin:0">저축률</p><p class="big num" id="rate"></p><p class="sub num" id="flow" style="margin-bottom:16px"></p><button id="useSaved" hidden>남은 돈을 ‘매달 모으는 돈’으로 쓰기</button><div id="cats" style="margin-top:12px"></div></div>
@@ -114,12 +133,12 @@ dialog{border:0;border-radius:14px;padding:24px;width:min(520px,calc(100vw - 32p
   </div>
 </section>
 
-<section class="band soft">
+<section class="band">
   <div class="head"><div><h2>달마다 순자산</h2><p class="sub">값이 바뀔 때마다 이번 달 순자산을 자동으로 기록합니다. 최근 12개월을 보여줍니다.</p></div></div>
   <div class="hist num" id="hist"></div>
 </section>
 
-<section class="band">
+<section class="band soft">
   <div class="head"><div><h2>백업</h2><p class="sub">입력한 내용은 지금 쓰는 브라우저에만 저장됩니다. 기기를 바꾸거나 방문 기록을 지우면 사라지니, 가끔 복사해 메모장에 보관하세요.</p></div></div>
   <div class="row" style="margin-bottom:10px"><button id="copy">백업 복사</button><button id="restore">아래 내용으로 복원</button></div>
   <label>백업 내용 붙여넣기<textarea id="backup" rows="3" spellcheck="false"></textarea></label>
@@ -145,10 +164,11 @@ dialog{border:0;border-radius:14px;padding:24px;width:min(520px,calc(100vw - 32p
 <div id="toast" role="status" hidden><span id="tMsg"></span><button id="undo">되돌리기</button></div>
 
 <script src="calc.js"></script>
+<script src="mine.js"></script><!-- 선택: 처음 채워 넣을 내 금액(window.MINE). 없어도 됩니다 -->
 <script>
 {
 const C = MoneyCalc, KEY = "money-dashboard-v1", $ = (i) => document.getElementById(i);
-const CATS = ["수입", "주거", "식비", "교통", "생활", "보험·통신", "여가", "기타"];
+const CATS = ["수입", "주거", "대출 상환", "교육", "식비", "교통", "생활", "보험·통신", "여가", "기타"];
 const nf = new Intl.NumberFormat("ko-KR"), nf4 = new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 6 });
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const num = (s) => { const t = String(s).replace(/[,\s원]/g, ""); return t === "" ? NaN : Number(t); };
@@ -177,7 +197,7 @@ function sample() {
   const entries = [];
   for (const k of [-1, 0]) for (const [c, a, n] of [["수입", 38e5, "월급"], ["주거", 62e4, "월세·관리비"], ["식비", k ? 61e4 : 54e4, ""], ["교통", 12e4, ""], ["보험·통신", 21e4, ""], ["여가", k ? 34e4 : 23e4, ""]])
     entries.push({ id: uid(), date: `${shift(m, k)}-01`, cat: c, amount: a, memo: n });
-  return { sample: true, fx: 1337, fxAt: "2026-12-23", plan: { ...PLAN }, target: { ...TARGET }, history, entries, items: [
+  return { sample: true, fx: 1337, fxAt: "2026-12-23", fixed: [["월세·관리비", "주거", 55e4, 69e4], ["통신비", "보험·통신", 6e4, 6e4], ["보험료", "보험·통신", 15e4, 15e4]].map(([name, cat, low, high]) => ({ id: uid(), name, cat, low, high })), plan: { ...PLAN }, target: { ...TARGET }, history, entries, items: [
     it({ cls: "kr", name: "KODEX 200", sym: "069500.KS", cur: "KRW", qty: 150, avg: 71000, price: 80630 }),
     it({ cls: "us", name: "뱅가드 S&P 500 ETF", sym: "VOO", cur: "USD", qty: 28, avg: 598, price: 669.94 }),
     it({ cls: "bond", name: "국채 펀드", amount: 8e6 }),
@@ -185,11 +205,12 @@ function sample() {
     it({ cls: "home", name: "전세 보증금", amount: 12e7 }),
     it({ cls: "debt", name: "전세 대출", amount: 5e7 }) ] };
 }
-const blank = () => ({ sample: false, fx: S.fx, fxAt: S.fxAt, plan: { ...PLAN }, target: { ...TARGET }, history: {}, entries: [], items: [] });
+const blank = () => ({ sample: false, fx: S.fx, fxAt: S.fxAt, plan: { ...PLAN }, target: { ...TARGET }, history: {}, entries: [], items: [], fixed: [] });
 
 // 저장된 값·백업이 올바른 모양인지 확인하고, 아는 항목만 골라 담습니다.
 function clean(d) {
   const ok = (v, min = 0) => typeof v === "number" && Number.isFinite(v) && v >= min;
+  const key = (v) => (/^[a-z0-9]{1,12}$/.test(v) ? v : uid());
   const need = (c) => { if (!c) throw new Error("형식이 맞지 않아요"); };
   need(d && Array.isArray(d.items) && Array.isArray(d.entries) && d.plan && d.target && ok(d.fx, 1));
   const items = d.items.map((h) => {
@@ -199,15 +220,22 @@ function clean(d) {
     need(ok(h.qty) && ok(h.avg) && ok(h.price));
     return { ...b, sym: String(h.sym || "").slice(0, 15), cur: h.cur === "USD" ? "USD" : "KRW", qty: h.qty, avg: h.avg, price: h.price };
   });
-  const entries = d.entries.map((e) => { need(/^\d{4}-\d\d-\d\d$/.test(e.date) && CATS.includes(e.cat) && ok(e.amount)); return { id: uid(), date: e.date, cat: e.cat, amount: e.amount, memo: String(e.memo || "").slice(0, 40) }; });
+  const entries = d.entries.map((e) => { need(/^\d{4}-\d\d-\d\d$/.test(e.date) && CATS.includes(e.cat) && ok(e.amount)); return { id: uid(), ...(e.fid ? { fid: key(e.fid) } : {}), date: e.date, cat: e.cat, amount: e.amount, memo: String(e.memo || "").slice(0, 40) }; });
+  const fixed = (Array.isArray(d.fixed) ? d.fixed : []).map((f) => { need(CATS.includes(f.cat) && ok(f.low) && ok(f.high) && f.high >= f.low); return { id: key(f.id), name: String(f.name).slice(0, 40), cat: f.cat, low: f.low, high: f.high }; });
   const pick = (def, src) => Object.fromEntries(Object.keys(def).map((k) => [k, ok(src[k], -100) ? src[k] : def[k]]));
   const history = Object.fromEntries(Object.entries(d.history || {}).filter(([k, v]) => /^\d{4}-\d\d$/.test(k) && ok(v, -Infinity)));
-  return { sample: !!d.sample, fx: d.fx, fxAt: String(d.fxAt || "").slice(0, 10), plan: pick(PLAN, d.plan), target: pick(TARGET, d.target), history, entries, items };
+  return { sample: !!d.sample, fx: d.fx, fxAt: String(d.fxAt || "").slice(0, 10), plan: pick(PLAN, d.plan), target: pick(TARGET, d.target), history, entries, items, fixed };
 }
 
-let S = null, storeOk = true, undoTo = null, timer = 0, editItem = null, editEnt = null, month = today().slice(0, 7), P = null;
-try { const raw = localStorage.getItem(KEY); if (raw) S = clean(JSON.parse(raw)); } catch { storeOk = false; }
+let fresh = true, S = null, storeOk = true, undoTo = null, timer = 0, editItem = null, editEnt = null, editFix = null, month = today().slice(0, 7), P = null;
+try { const raw = localStorage.getItem(KEY); if (raw) { const d = JSON.parse(raw); S = clean(d); fresh = !Array.isArray(d.fixed); } } catch { storeOk = false; }
 S ??= sample();
+// mine.js가 있으면 고정비를 처음 한 번만 채웁니다. 예시 상태였다면 예시를 지우고 대출도 함께 넣습니다.
+if (fresh && window.MINE) {
+  if (S.sample) { S = blank(); S.items = MINE.items.map((h) => ({ id: uid(), ...h })); }
+  S.fixed = MINE.fixed.map((f) => ({ id: uid(), ...f }));
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { storeOk = false; }
+}
 
 function save() {
   S.history[today().slice(0, 7)] = C.totals(S.items, S.fx).net;
@@ -233,7 +261,8 @@ function draw() {
   const input = { invest: t.invest, fixed: t.fixed, monthly: p.monthly, annual: p.annual, inflation: p.inflation };
   const hit = C.monthsToGoal(input, p.goal);
   $("net").textContent = won(t.net);
-  $("find").textContent = !S.items.length ? "아래에서 자산을 추가하면 여기에 합계와 예상이 나와요." : hit === 0 ? `목표 ${won(p.goal)}을 이미 넘었어요.` : hit ? `지금처럼 모으면 약 ${span(hit)} 뒤 목표 ${won(p.goal)}에 닿아요.` : `지금 조건으로는 60년 안에 목표 ${won(p.goal)}에 닿지 않아요.`;
+  const own = S.items.some((h) => h.cls !== "debt"); $("chart").hidden = !own;
+  $("find").textContent = S.items.length && !own ? "지금은 대출만 입력돼 있어요. 보증금·예금·주식을 추가하면 실제 순자산과 목표 시점이 나와요." : !S.items.length ? "아래에서 자산을 추가하면 여기에 합계와 예상이 나와요." : hit === 0 ? `목표 ${won(p.goal)}을 이미 넘었어요.` : hit ? `지금처럼 모으면 약 ${span(hit)} 뒤 목표 ${won(p.goal)}에 닿아요.` : `지금 조건으로는 60년 안에 목표 ${won(p.goal)}에 닿지 않아요.`;
   P = { hit, rows: C.project({ ...input, years: clamp(hit ? Math.ceil(hit / 12) + 3 : p.years + 3, 5, 60) }) };
   chart();
   const prevM = Object.keys(S.history).filter((k) => k < now).sort().at(-1), ms = C.monthSummary(S.entries, now);
@@ -241,18 +270,19 @@ function draw() {
     [prevM ? `${+prevM.slice(5)}월 기록보다` : "지난 기록보다", prevM ? signed(t.net - S.history[prevM]) : "다음 달부터 표시"],
     ["투자 평가손익", t.gainPct == null ? "종목 없음" : `${signed(t.gain)} (${t.gainPct > 0 ? "+" : ""}${t.gainPct.toFixed(1)}%)`],
     ["이번 달 저축률", ms.rate == null ? "수입 기록 없음" : `${ms.rate.toFixed(0)}%`],
-    ["대출", won(t.byClass.debt)],
+    ["매달 고정비", won(C.fixedSummary(S.fixed).mid)],
   ].map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join("");
   $("note").hidden = !S.sample;
 
   const need = C.monthlyNeeded(input, p.goal, p.years);
+  $("need").hidden = !own;
   $("need").innerHTML = need === 0 ? `더 모으지 않아도 ${p.years}년 뒤 목표에 닿는 계산이에요.` : `${p.years}년 안에 닿으려면 매달 <b>${won(need)}</b>이 필요해요. ${need > p.monthly ? `지금보다 ${won(need - p.monthly)} 더 모아야 합니다.` : "지금 모으는 돈으로 충분합니다."}`;
 
   const rows = C.allocation(t.byClass, S.target, p.monthly), top = Math.max(1, ...rows.map((r) => Math.max(r.pct, r.target)));
   const total = rows.reduce((a, r) => a + r.target, 0), fine = Math.abs(total - 100) < 0.01;
   for (const r of rows) {
     $("b-" + r.id).style.width = (r.pct / top) * 100 + "%"; $("u-" + r.id).style.left = (r.target / top) * 100 + "%";
-    $("v-" + r.id).innerHTML = `${r.pct.toFixed(1)}%<small>${won(r.value)}${fine ? ` · ${Math.abs(r.diff) < 5000 ? "목표와 같음" : `${won(Math.abs(r.diff))} ${r.diff > 0 ? "부족" : "초과"}`}` : ""}</small>`;
+    $("v-" + r.id).innerHTML = `${r.pct.toFixed(1)}%<small>${won(r.value)}${fine && t.invest > 0 ? ` · ${Math.abs(r.diff) < 5000 ? "목표와 같음" : `${won(Math.abs(r.diff))} ${r.diff > 0 ? "부족" : "초과"}`}` : ""}</small>`;
     $("y-" + r.id).innerHTML = `<small>이번 달</small><b>${!fine ? "—" : r.buy >= 1 ? won(r.buy) : "0원"}</b>`;
   }
   $("allocErr").textContent = fine ? "" : `목표 비중의 합이 ${nf4.format(total)}%예요. 100%로 맞추면 배분 금액이 나옵니다.`;
@@ -264,12 +294,21 @@ function draw() {
     return `<tr><td>${esc(h.name)}<small>${c.name}${h.sym ? ` · ${esc(h.sym)}` : ""}</small></td><td data-l="수량"${h.qty == null ? ' class="no"' : ""}>${h.qty == null ? "–" : nf4.format(h.qty)}</td><td data-l="평균 매입가"${h.qty == null ? ' class="no"' : ""}>${h.qty == null ? "–" : price(h.avg, h.cur)}</td><td data-l="현재가"${h.qty == null ? ' class="no"' : ""}>${h.qty == null ? "–" : price(h.price, h.cur)}</td><td data-l="평가 금액"><b>${won(c.id === "debt" ? -v : v)}</b></td><td data-l="수익률" class="${g == null ? "no" : cls(g)}">${g == null ? "–" : `${g > 0 ? "▲" : g < 0 ? "▼" : ""} ${Math.abs(g).toFixed(1)}%`}</td><td data-l="관리"><button class="txt" data-edit="${h.id}">수정</button><button class="txt" data-del="${h.id}">삭제</button></td></tr>`;
   })).join("");
 
-  const s = C.monthSummary(S.entries, month), max = Math.max(1, ...Object.values(s.byCat));
+  const man1 = (v) => (v < 1e7 ? `${nf4.format(Math.round(v / 1e3) / 10)}만 원` : won(v));
+  const bars = (by) => { const m = Math.max(1, ...Object.values(by)); return Object.entries(by).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="cat num"><span>${k}</span><div class="track" style="background:none"><i style="width:${(v / m) * 100}%"></i></div><span>${man1(v)}</span></div>`).join(""); };
+  const fx = C.fixedSummary(S.fixed), left = S.fixed.filter((f) => !S.entries.some((e) => e.fid === f.id && e.date.startsWith(month)));
+  $("fixSum").textContent = won(fx.mid);
+  $("fixSub").textContent = `${fx.low === fx.high ? "" : `적은 달 ${man1(fx.low)}, 많은 달 ${man1(fx.high)}. `}1년이면 ${won(fx.year)}`;
+  $("fixCats").innerHTML = bars(fx.byCat); $("noFix").hidden = S.fixed.length > 0;
+  $("fixAdd").hidden = !left.length; $("fixAdd").textContent = `${+month.slice(5)}월 지출에 기록하기`;
+  $("fixed").innerHTML = [...S.fixed].sort((a, b) => C.midOf(b) - C.midOf(a)).map((f) => `<tr><td>${esc(f.name)}<small>${f.cat}</small></td><td data-l="월 금액">${nf.format(f.low)}${f.high > f.low ? `~${nf.format(f.high)}` : ""}원</td><td data-l="관리"><button class="txt" data-fedit="${f.id}">수정</button><button class="txt" data-fdel="${f.id}">삭제</button></td></tr>`).join("");
+
+  const s = C.monthSummary(S.entries, month);
   $("month").textContent = `${month.slice(0, 4)}년 ${+month.slice(5)}월`;
   $("rate").textContent = s.rate == null ? "–" : `${s.rate.toFixed(0)}%`;
   $("flow").textContent = `수입 ${won(s.income)}, 지출 ${won(s.spent)}, 남은 돈 ${won(s.saved)}`;
   $("useSaved").hidden = !(s.income > 0 && s.saved > 0 && s.saved !== p.monthly);
-  $("cats").innerHTML = Object.entries(s.byCat).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="cat num"><span>${k}</span><div class="track" style="background:none"><i style="width:${(v / max) * 100}%"></i></div><span>${won(v)}</span></div>`).join("");
+  $("cats").innerHTML = bars(s.byCat);
   $("noEnt").hidden = s.list.length > 0;
   $("entries").innerHTML = [...s.list].sort((a, b) => b.date.localeCompare(a.date)).map((e) => `<tr><td>${+e.date.slice(5, 7)}월 ${+e.date.slice(8)}일</td><td data-l="분류">${e.cat}${e.memo ? `<small>${esc(e.memo)}</small>` : ""}</td><td data-l="금액">${e.cat === "수입" ? "+" : "−"}${nf.format(e.amount)}원</td><td data-l="관리"><button class="txt" data-eedit="${e.id}">수정</button><button class="txt" data-edel="${e.id}">삭제</button></td></tr>`).join("");
 
@@ -305,10 +344,11 @@ const ro = new ResizeObserver(() => chart()); ro.observe($("chart"));
 $("alloc").innerHTML = C.INVEST.map((c) => `<div class="al num"><b>${c.name}</b><div class="track"><i id="b-${c.id}"></i><u id="u-${c.id}"></u></div><div class="val" id="v-${c.id}"></div><div class="pc"><input id="t-${c.id}" type="number" min="0" max="100" step="1" aria-label="${c.name} 목표 비중"></div><div class="buy" id="y-${c.id}"></div></div>`).join("");
 $("iCls").innerHTML = C.CLASSES.map((c) => `<option value="${c.id}">${c.name}</option>`).join("");
 $("eCat").innerHTML = CATS.map((c) => `<option>${c}</option>`).join("");
+$("fCat").innerHTML = CATS.slice(1).map((c) => `<option>${c}</option>`).join("");
 $("eCat").value = "식비"; $("eDate").value = today();
 
 // 금액 칸은 벗어날 때 쉼표를 찍습니다
-for (const id of ["goal", "monthly", "eAmt", "iAmt", "iAvg", "iPrice", "iQty"]) $(id).addEventListener("change", (e) => { const v = num(e.target.value); if (Number.isFinite(v)) e.target.value = nf4.format(v); });
+for (const id of ["goal", "monthly", "eAmt", "iAmt", "iAvg", "iPrice", "iQty", "fLow", "fHigh"]) $(id).addEventListener("change", (e) => { const v = num(e.target.value); if (Number.isFinite(v)) e.target.value = nf4.format(v); });
 for (const k of Object.keys(PLAN)) $(k).addEventListener("input", (e) => {
   let v = num(e.target.value); if (!Number.isFinite(v)) return;
   v = { goal: () => clamp(v, 0, 1e14), monthly: () => clamp(v, 0, 1e12), annual: () => clamp(v, -20, 30), inflation: () => clamp(v, -5, 20), years: () => clamp(Math.round(v), 1, 60) }[k]();
@@ -346,22 +386,35 @@ document.addEventListener("click", (e) => {
   if (d.edit) openItem(S.items.find((h) => h.id === d.edit));
   if (d.del) change("자산을 지웠어요.", () => (S.items = S.items.filter((h) => h.id !== d.del)));
   if (d.edel) change("기록을 지웠어요.", () => { S.entries = S.entries.filter((x) => x.id !== d.edel); if (editEnt === d.edel) resetEntry(); });
+  if (d.fdel) change("고정비를 지웠어요.", () => { S.fixed = S.fixed.filter((f) => f.id !== d.fdel); if (editFix === d.fdel) resetFix(); });
+  if (d.fedit) { const f = S.fixed.find((v) => v.id === d.fedit); editFix = f.id; $("fName").value = f.name; $("fCat").value = f.cat; $("fLow").value = nf.format(f.low); $("fHigh").value = f.high > f.low ? nf.format(f.high) : ""; $("fSave").textContent = "수정 저장"; $("fLow").focus(); }
   if (d.eedit) { const x = S.entries.find((v) => v.id === d.eedit); editEnt = x.id; $("eDate").value = x.date; $("eCat").value = x.cat; $("eAmt").value = nf.format(x.amount); $("eMemo").value = x.memo; $("eSave").textContent = "수정 저장"; $("eAmt").focus(); }
+});
+function resetFix() { editFix = null; $("fName").value = $("fLow").value = $("fHigh").value = $("fErr").textContent = ""; $("fSave").textContent = "추가"; }
+$("fixForm").addEventListener("submit", (e) => {
+  e.preventDefault(); const low = num($("fLow").value), high = $("fHigh").value.trim() ? num($("fHigh").value) : low, name = $("fName").value.trim();
+  if (!name || !(low > 0) || !(high >= low) || !Number.isFinite(high)) return ($("fErr").textContent = "항목 이름과 금액을 확인해 주세요. 최대 금액은 월 금액보다 커야 합니다.");
+  const f = { id: editFix ?? uid(), name, cat: $("fCat").value, low, high }, i = S.fixed.findIndex((v) => v.id === f.id);
+  if (i < 0) S.fixed.push(f); else S.fixed[i] = f; resetFix(); save();
+});
+// 보고 있는 달의 지출로 옮겨 적기. 이미 옮긴 항목은 건너뜁니다.
+$("fixAdd").onclick = () => change(`고정비를 ${+month.slice(5)}월 지출에 적었어요.`, () => {
+  for (const f of S.fixed) if (!S.entries.some((e) => e.fid === f.id && e.date.startsWith(month))) S.entries.push({ id: uid(), fid: f.id, date: `${month}-01`, cat: f.cat, amount: Math.round(C.midOf(f)), memo: f.name });
 });
 function resetEntry() { editEnt = null; $("eAmt").value = $("eMemo").value = $("eErr").textContent = ""; $("eSave").textContent = "기록"; }
 $("entry").addEventListener("submit", (e) => {
   e.preventDefault(); const amount = num($("eAmt").value);
   if (!(Number.isFinite(amount) && amount > 0)) return ($("eErr").textContent = "금액을 0보다 큰 숫자로 입력해 주세요.");
   const x = { id: editEnt ?? uid(), date: $("eDate").value, cat: $("eCat").value, amount, memo: $("eMemo").value.trim() };
-  const i = S.entries.findIndex((v) => v.id === x.id); if (i < 0) S.entries.push(x); else S.entries[i] = x;
+  const i = S.entries.findIndex((v) => v.id === x.id); if (S.entries[i]?.fid) x.fid = S.entries[i].fid; if (i < 0) S.entries.push(x); else S.entries[i] = x;
   month = x.date.slice(0, 7); resetEntry(); save();
 });
 $("prev").onclick = () => { month = shift(month, -1); draw(); }; $("next").onclick = () => { month = shift(month, 1); draw(); };
 $("useSaved").onclick = () => change("매달 모으는 돈을 바꿨어요.", () => (S.plan.monthly = C.monthSummary(S.entries, month).saved));
-$("clear").onclick = () => change("예시를 지웠어요.", () => { S = blank(); resetEntry(); });
+$("clear").onclick = () => change("예시를 지웠어요.", () => { S = blank(); resetEntry(); resetFix(); });
 $("undo").onclick = () => { if (!undoTo) return; S = JSON.parse(undoTo); undoTo = null; $("toast").hidden = true; fill(); save(); };
 $("copy").onclick = async () => { const t = JSON.stringify(S); try { await navigator.clipboard.writeText(t); toast("백업을 복사했어요."); } catch { $("backup").value = t; $("backup").select(); $("bErr").textContent = "자동 복사가 막혀 있어요. 아래 칸의 내용을 직접 복사해 주세요."; } };
-$("restore").onclick = () => { let d; try { d = clean(JSON.parse($("backup").value)); } catch { return ($("bErr").textContent = "백업 내용을 읽을 수 없어요. ‘백업 복사’로 얻은 글을 전부 붙여넣었는지 확인해 주세요."); } change("백업으로 복원했어요.", () => { S = d; resetEntry(); }); $("backup").value = ""; };
+$("restore").onclick = () => { let d; try { d = clean(JSON.parse($("backup").value)); } catch { return ($("bErr").textContent = "백업 내용을 읽을 수 없어요. ‘백업 복사’로 얻은 글을 전부 붙여넣었는지 확인해 주세요."); } change("백업으로 복원했어요.", () => { S = d; resetEntry(); resetFix(); }); $("backup").value = ""; };
 
 // 시세: 이 저장소의 서버로 열었을 때만 씁니다. 종목 코드만 보내고 수량·금액은 보내지 않습니다.
 async function quotes() {
@@ -382,7 +435,7 @@ if (location.protocol.startsWith("http")) fetch("/api/health").then((r) => r.jso
 fill(); draw();
 
 // 새 버전으로 다시 열려도 쓰던 입력을 되살립니다
-const DRAFT = ["eDate", "eCat", "eAmt", "eMemo", "backup", "iCls", "iMode", "iName", "iSym", "iCur", "iQty", "iAvg", "iPrice", "iAmt"];
+const DRAFT = ["fName", "fCat", "fLow", "fHigh", "eDate", "eCat", "eAmt", "eMemo", "backup", "iCls", "iMode", "iName", "iSym", "iCur", "iQty", "iAvg", "iPrice", "iAmt"];
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => ({ f: DRAFT.map((i) => $(i).value), open: $("dlg").open, idx: S.items.findIndex((h) => h.id === editItem), S: storeOk ? null : S }));
 hot?.ready?.((d) => { if (!d?.f) return; if (d.S) { S = d.S; fill(); draw(); } if (d.open) openItem(S.items[d.idx]); DRAFT.forEach((i, k) => ($(i).value = d.f[k])); mode(); });
