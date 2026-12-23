@@ -197,7 +197,7 @@ function sample() {
   const entries = [];
   for (const k of [-1, 0]) for (const [c, a, n] of [["수입", 38e5, "월급"], ["주거", 62e4, "월세·관리비"], ["식비", k ? 61e4 : 54e4, ""], ["교통", 12e4, ""], ["보험·통신", 21e4, ""], ["여가", k ? 34e4 : 23e4, ""]])
     entries.push({ id: uid(), date: `${shift(m, k)}-01`, cat: c, amount: a, memo: n });
-  return { sample: true, income: 38e5, fx: 1337, fxAt: "2026-12-23", fixed: [["월세·관리비", "주거", 55e4, 69e4], ["통신비", "보험·통신", 6e4, 6e4], ["보험료", "보험·통신", 15e4, 15e4]].map(([name, cat, low, high]) => ({ id: uid(), name, cat, low, high })), plan: { ...PLAN }, target: { ...TARGET }, history, entries, items: [
+  return { sample: true, seen: [], income: 38e5, fx: 1337, fxAt: "2026-12-23", fixed: [["월세·관리비", "주거", 55e4, 69e4], ["통신비", "보험·통신", 6e4, 6e4], ["보험료", "보험·통신", 15e4, 15e4]].map(([name, cat, low, high]) => ({ id: uid(), name, cat, low, high })), plan: { ...PLAN }, target: { ...TARGET }, history, entries, items: [
     it({ cls: "kr", name: "KODEX 200", sym: "069500.KS", cur: "KRW", qty: 150, avg: 71000, price: 80630 }),
     it({ cls: "us", name: "뱅가드 S&P 500 ETF", sym: "VOO", cur: "USD", qty: 28, avg: 598, price: 669.94 }),
     it({ cls: "bond", name: "국채 펀드", amount: 8e6 }),
@@ -205,7 +205,7 @@ function sample() {
     it({ cls: "home", name: "전세 보증금", amount: 12e7 }),
     it({ cls: "debt", name: "전세 대출", amount: 5e7 }) ] };
 }
-const blank = () => ({ sample: false, income: 0, fx: S.fx, fxAt: S.fxAt, plan: { ...PLAN }, target: { ...TARGET }, history: {}, entries: [], items: [], fixed: [] });
+const blank = () => ({ sample: false, seen: S.seen, income: 0, fx: S.fx, fxAt: S.fxAt, plan: { ...PLAN }, target: { ...TARGET }, history: {}, entries: [], items: [], fixed: [] });
 
 // 저장된 값·백업이 올바른 모양인지 확인하고, 아는 항목만 골라 담습니다.
 function clean(d) {
@@ -224,7 +224,7 @@ function clean(d) {
   const fixed = (Array.isArray(d.fixed) ? d.fixed : []).map((f) => { need(CATS.includes(f.cat) && ok(f.low) && ok(f.high) && f.high >= f.low); return { id: key(f.id), name: String(f.name).slice(0, 40), cat: f.cat, low: f.low, high: f.high }; });
   const pick = (def, src) => Object.fromEntries(Object.keys(def).map((k) => [k, ok(src[k], -100) ? src[k] : def[k]]));
   const history = Object.fromEntries(Object.entries(d.history || {}).filter(([k, v]) => /^\d{4}-\d\d$/.test(k) && ok(v, -Infinity)));
-  return { sample: !!d.sample, income: ok(d.income) ? d.income : 0, fx: d.fx, fxAt: String(d.fxAt || "").slice(0, 10), plan: pick(PLAN, d.plan), target: pick(TARGET, d.target), history, entries, items, fixed };
+  return { sample: !!d.sample, seen: Array.isArray(d.seen) ? d.seen.map(String) : [], income: ok(d.income) ? d.income : 0, fx: d.fx, fxAt: String(d.fxAt || "").slice(0, 10), plan: pick(PLAN, d.plan), target: pick(TARGET, d.target), history, entries, items, fixed };
 }
 
 let fresh = true, noPay = true, S = null, storeOk = true, undoTo = null, timer = 0, editItem = null, editEnt = null, editFix = null, month = today().slice(0, 7), P = null;
@@ -236,7 +236,10 @@ if (fresh && window.MINE) {
   S.fixed = MINE.fixed.map((f) => ({ id: uid(), ...f }));
 }
 if (noPay && window.MINE?.income) S.income = MINE.income;
-if (window.MINE && (fresh || noPay)) try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { storeOk = false; }
+// 나중에 더한 고정비(MINE.add)는 key로 구분해 한 번씩만 넣습니다. 지운 항목이 되살아나지 않습니다.
+const extra = (window.MINE?.add ?? []).filter((f) => !S.seen.includes(f.key));
+for (const { key, ...f } of extra) { S.fixed.push({ id: uid(), ...f }); S.seen.push(key); }
+if (window.MINE && (fresh || noPay || extra.length)) try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { storeOk = false; }
 
 function save() {
   S.history[today().slice(0, 7)] = C.totals(S.items, S.fx).net;
